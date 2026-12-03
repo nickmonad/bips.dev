@@ -155,7 +155,7 @@
 <p>Since long exposure attacks on public keys are likely to be the first quantum-enabled threat to Bitcoin, we propose a script tree output that is resistant to long exposure attacks as a first step in hardening Bitcoin against the potential threat of quantum computers.</p>
 <p>The following list of output types describes their long exposure attack vulnerability:</p>
 <table><thead><tr><th>Type</th><th>Vulnerable</th><th>Prefix</th><th>Example</th></tr></thead><tbody>
-<tr><td>P2PK</td><td>Yes</td><td>Varies</td><td>02103203b768951584fe9af6d9d9e6ff26a5f76e453212f19ba163774182ab8057f3eac</td></tr>
+<tr><td>P2PK</td><td>Yes</td><td>Varies</td><td>2103203b768951584fe9af6d9d9e6ff26a5f76e453212f19ba163774182ab8057f3eac</td></tr>
 <tr><td>P2PKH</td><td>No*</td><td>1</td><td>1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa</td></tr>
 <tr><td>P2MS</td><td>Yes</td><td>Varies</td><td>52410496ec45f878b62c46c4be8e336dff7cc58df9b502178cc240e...</td></tr>
 <tr><td>P2SH</td><td>No*</td><td>3</td><td>3FkhZo7sGNue153xhgqPBcUaBsYvJW6tTx</td></tr>
@@ -238,7 +238,7 @@ That is, they place elements on the stack to be evaluated by the leaf script.</p
 <p>A P2MR output is similar to a P2TR output (as defined in <a href="/341" target="_blank">BIP 341</a>); however, unlike P2TR outputs, we disable the key path spend for the benefit of quantum resistance by omitting the internal key and the tap tweak step.
 A P2MR output is then a SegWit version 2 byte followed by the Merkle root of the script tree as the witness program.</p>
 <h3>Address Format</h3>
-<p>P2MR outputs use SegWit version 2, resulting in mainnet addresses that start with <code>bc1z</code>, following <a href="/173" target="_blank">BIP 173</a>. Bech32m encoding maps version 2 to the prefix <code>z</code>.</p>
+<p>P2MR outputs use SegWit version 2, resulting in mainnet addresses that start with <code>bc1z</code>, following <a href="/173" target="_blank">BIP 173</a> and <a href="/350" target="_blank">BIP 350</a>. Bech32m encoding maps version 2 to the prefix <code>z</code>.</p>
 <p>Example P2MR address:</p>
 <pre><code>bc1zzmv50jjgxxhww6ve4g5zpewrkjqhr06fyujpm20tuezdlxmfphcqfc80ve
 </code></pre>
@@ -282,7 +282,7 @@ A P2MR output is then a SegWit version 2 byte followed by the Merkle root of the
 </ul>
 <p>The steps above follow the script path spend logic from <a href="/341" target="_blank">BIP 341</a> with the following changes:</p>
 <ul>
-<li>The witness program is the the Merkle root of the script tree and not a tweaked public key. This means that we skip directly to the BIP 341 script path validation.</li>
+<li>The witness program is the Merkle root of the script tree and not a tweaked public key. This means that we skip directly to the BIP 341 script path validation.</li>
 <li>We compute the script tree Merkle root <em>r</em> and compare it directly to the witness program <em>q</em>.</li>
 <li>The control block is <em>1 + 32*m</em> bytes, instead of <em>33 + 32*m</em> bytes.</li>
 <li>If the leaf script is at depth zero, script execution is skipped and validation automatically succeeds.</li>
@@ -363,9 +363,9 @@ control block = [size] [control byte] [Merkle path] (1 + 1 + 32*m = 2 + 32*m byt
 <p>Protection against short exposure attacks may require post-quantum signature schemes; that said, executing these attacks requires faster CRQCs than those capable of executing long exposure attacks and are therefore viewed as lower-risk than long exposure attacks in the nearer term.</p>
 <p><span id="script-tree-output-type"></span>
 <strong>Script Tree Output Type</strong></p>
-<p>Script tree output types are a category of output type that support a script tree consisting of leaf scripts. Script tree output types support tapscript and would support any new script language added to bitcoin which is able to be used as a leaf script in a script trees. If Pay-to-Merkle-Root (P2MR) is activated, P2MR would be the second script tree output type in Bitcoin, the other being Pay-to-Taproot (P2TR).</p>
+<p>Script tree output types are a category of output type that support a script tree consisting of leaf scripts. Script tree output types support tapscript and would support any new script language added to bitcoin which is able to be used as a leaf script in a script tree. If Pay-to-Merkle-Root (P2MR) is activated, P2MR would be the second script tree output type in Bitcoin, the other being Pay-to-Taproot (P2TR).</p>
 <p><strong>Pay-to-Merkle-Root (P2MR)</strong></p>
-<p>A script tree output type, similar to to Pay-to-Taproot (P2TR), but with the quantum-vulnerable key path spend removed.</p>
+<p>A script tree output type, similar to Pay-to-Taproot (P2TR), but with the quantum-vulnerable key path spend removed.</p>
 <h2>Footnotes</h2>
 <ol>
 <li><a href="https://bips.dev/360/#cite_ref_1">^</a> A Cryptographically Relevant Quantum Computer is an <em>object</em> which is only loosely defined by <em>characteristics</em> in quantum physics as of today. It could be understood in the context of this BIP and in Bitcoin that it's a <em>hardware-agnostic</em> computer supposed to have the architecture to keep <em>coherent</em> a sufficient number of logical qubits to be able to run Shor's algorithm in an efficient fashion.</li>
@@ -421,7 +421,7 @@ control block = [size] [control byte] [Merkle path] (1 + 1 + 32*m = 2 + 32*m byt
             <div data-pagefind-ignore class="w-full flex flex-col items-center space-y-2 text-center">
                 <div class="flex items-center space-x-2">
                     <p class="font-bold">Updated</p>
-                    <p class="font-bold">2026-12-02</p>
+                    <p class="font-bold">2026-12-03</p>
                 </div>
                 <p>See an issue with rendering or formatting? Submit an issue on <a href="https://github.com/nickmonad/bips.dev" target="_blank">GitHub</a></p>
                 <p>Do you find this site useful? Please consider <a href="https://buy.tryspeed.com/plink_live_lyek4a2yW2Sn2wfA" target="_blank">donating</a> some sats to support ongoing development.</p>

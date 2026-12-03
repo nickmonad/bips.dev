@@ -84,7 +84,7 @@ The following list of output types describes their long exposure attack vulnerab
 
 |Type|Vulnerable|Prefix|Example|
 |-|-|-|-|
-|P2PK|Yes|Varies|02103203b768951584fe9af6d9d9e6ff26a5f76e453212f19ba163774182ab8057f3eac|
+|P2PK|Yes|Varies|2103203b768951584fe9af6d9d9e6ff26a5f76e453212f19ba163774182ab8057f3eac|
 |P2PKH|No*|1|1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa|
 |P2MS|Yes|Varies|52410496ec45f878b62c46c4be8e336dff7cc58df9b502178cc240e...|
 |P2SH|No*|3|3FkhZo7sGNue153xhgqPBcUaBsYvJW6tTx|
@@ -202,7 +202,7 @@ A P2MR output is then a SegWit version 2 byte followed by the Merkle root of the
 <h3>Address Format</h3>
 
 
-P2MR outputs use SegWit version 2, resulting in mainnet addresses that start with `bc1z`, following <a href="/173" target="_blank">BIP 173</a>. Bech32m encoding maps version 2 to the prefix `z`.
+P2MR outputs use SegWit version 2, resulting in mainnet addresses that start with `bc1z`, following <a href="/173" target="_blank">BIP 173</a> and <a href="/350" target="_blank">BIP 350</a>. Bech32m encoding maps version 2 to the prefix `z`.
 
 Example P2MR address:
 
@@ -253,7 +253,7 @@ A P2MR output is a native SegWit output (see <a href="/141" target="_blank">BIP 
 
 The steps above follow the script path spend logic from <a href="/341" target="_blank">BIP 341</a> with the following changes:
 
-*  The witness program is the the Merkle root of the script tree and not a tweaked public key. This means that we skip directly to the BIP 341 script path validation.
+*  The witness program is the Merkle root of the script tree and not a tweaked public key. This means that we skip directly to the BIP 341 script path validation.
 *  We compute the script tree Merkle root _r_ and compare it directly to the witness program _q_.
 *  The control block is _1 + 32*m_ bytes, instead of _33 + 32*m_ bytes.
 *  If the leaf script is at depth zero, script execution is skipped and validation automatically succeeds.
@@ -416,11 +416,11 @@ Protection against short exposure attacks may require post-quantum signature sch
 <span id="script-tree-output-type"></span>
 **Script Tree Output Type**
 
-Script tree output types are a category of output type that support a script tree consisting of leaf scripts. Script tree output types support tapscript and would support any new script language added to bitcoin which is able to be used as a leaf script in a script trees. If Pay-to-Merkle-Root (P2MR) is activated, P2MR would be the second script tree output type in Bitcoin, the other being Pay-to-Taproot (P2TR).
+Script tree output types are a category of output type that support a script tree consisting of leaf scripts. Script tree output types support tapscript and would support any new script language added to bitcoin which is able to be used as a leaf script in a script tree. If Pay-to-Merkle-Root (P2MR) is activated, P2MR would be the second script tree output type in Bitcoin, the other being Pay-to-Taproot (P2TR).
 
 **Pay-to-Merkle-Root (P2MR)**
 
-A script tree output type, similar to to Pay-to-Taproot (P2TR), but with the quantum-vulnerable key path spend removed.
+A script tree output type, similar to Pay-to-Taproot (P2TR), but with the quantum-vulnerable key path spend removed.
 <h2>Footnotes</h2>
 
 

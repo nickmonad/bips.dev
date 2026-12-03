@@ -46,7 +46,7 @@ Bitcoin wallets traditionally have stored a set of keys which are later serializ
 Typically backups have consisted of solely the private keys, nowadays primarily in the form of BIP 39 mnemonics.
 However this backup solution is insufficient, especially since the introduction of Segregated Witness which added new output types.
 Given just the private keys, it is not possible for restored wallets to know which kinds of output scripts and addresses to produce.
-This has lead to incompatibilities between wallets when restoring a backup or exporting data for a watch only wallet.
+This has led to incompatibilities between wallets when restoring a backup or exporting data for a watch only wallet.
 
 Further complicating matters are BIP 32 derivation paths.
 Although BIPs 44, 49, and 84 have specified standard BIP 32 derivation paths for different output scripts and addresses, not all wallets support those derivation paths nor use them.
@@ -106,8 +106,8 @@ Key expressions consist of:
 
 
 If the `KEY` is a BIP 32 extended key, before output scripts can be created, child keys must be derived using the derivation information that follows the extended key.
-When the final step is `/*` or `/*'`, an output script will be produced for every child key index.
-The derived key must be not be serialized as an uncompressed public key.
+When the final step is `/*` or `/*h`, an output script will be produced for every child key index.
+The derived key must not be serialized as an uncompressed public key.
 Script Expressions may have further requirements on how derived public keys are serialized for script creation.
 
 In the above specification, the hardened indicator `h` may be replaced with alternative hardened indicator of `'`.
@@ -136,7 +136,7 @@ Note that `<space>` on the last line is a space character.
 
 This character set is written as 3 groups of 32 characters in this specific order so that the checksum below can identify more errors.
 The first group are the most common "unprotected" characters (i.e. things such as hex and keypaths that do not already have their own checksums).
-Case errors cause an offset that is a multiple of 32 while as many alphabetic characters are in the same group while following the previous restrictions.
+Case errors cause an offset that is a multiple of 32, and as many alphabetic characters as possible are in the same group while following the previous restrictions.
 
 <h3>Checksum</h3>
 
@@ -155,8 +155,8 @@ The checksum has the following properties:
 *  Any 2 or 3 symbol error in a descriptor of up to 49154 characters is always detected.
 *  Any 4 symbol error in a descriptor of up to 507 characters is always detected.
 *  Any 5 symbol error in a descriptor of up to 77 characters is always detected.
-*  Is optimized to minimize the chance of a 5 symbol error in a descriptor up to 387 characters is undetected
-*  Random errors have a chance of 1 in 2<super>40</super> of being undetected.
+*  Is optimized to minimize the chance that a 5 symbol error in a descriptor up to 387 characters is undetected.
+*  Random errors have a chance of 1 in 2<sup>40</sup> of being undetected.
 
 
 The checksum itself uses the same character set as bech32: `qpzry9x8gf2tvdw0s3jn54khce6mua7l`
@@ -218,7 +218,7 @@ To construct a valid checksum given a script expression, the code below can be u
 
 ```
 def descsum_create(s):
-    """Add a checksum to a descriptor without"""
+    """Add a checksum to a descriptor without one"""
     symbols = descsum_expand(s) + [0, 0, 0, 0, 0, 0, 0, 0]
     checksum = descsum_polymod(symbols) ^ 1
     return s + '#' + ''.join(CHECKSUM_CHARSET[(checksum >> (5 * (7 - i))) & 31] for i in range(8))
@@ -313,7 +313,7 @@ All available expression types are listed in this table.
 |Script|`SCRIPT`|380|
 |Key|`KEY`|380|
 |Tree|`TREE`|<a href="/386" target="_blank">386</a>|
-|Annotation|`ANNOT`|<a href="bip-descriptorannotations.mediawiki" target="_blank">?</a>|
+|Annotation|`ANNOT`|<a href="/393" target="_blank">393</a>|
 
 
 <h2>Appendix B: Index of Script Expressions</h2>
@@ -336,6 +336,8 @@ This Table lists all available Script expressions and the BIPs specifying them.
 |`raw(HEX)`|<a href="/385" target="_blank">385</a>|
 |`addr(ADDR)`|<a href="/385" target="_blank">385</a>|
 |`tr(KEY)`, `tr(KEY, TREE)`|<a href="/386" target="_blank">386</a>|
+|`multi_a(NUM, KEY, ..., KEY)`|<a href="/387" target="_blank">387</a>|
+|`sortedmulti_a(NUM, KEY, ..., KEY)`|<a href="/387" target="_blank">387</a>|
 |`musig(KEY, KEY, ..., KEY)`|<a href="/390" target="_blank">390</a>|
 |`sp(KEY)`, `sp(KEY, KEY)`|<a href="/392" target="_blank">392</a>|
 |`rawtr(KEY)`|<a href="/394" target="_blank">394</a>|
