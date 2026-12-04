@@ -688,7 +688,6 @@ A successful exchange with:
 
 
 *  <a href="https://github.com/BlueWallet/BlueWallet" target="_blank">BlueWallet</a> is in the process of implementing the protocol.
-*  <a href="https://github.com/btcpayserver/btcpayserver" target="_blank">BTCPay Server</a> has implemented sender and receiver side of this protocol.
 *  <a href="https://github.com/zkSNACKs/WalletWasabi/" target="_blank">Wasabi Wallet</a> has merged sender's support.
 *  <a href="https://github.com/JoinMarket-Org/joinmarket-clientserver" target="_blank">Join Market</a> has implemented sender and receiver side of this protocol.
 *  <a href="https://github.com/bitcoinjs/payjoin-client" target="_blank">JavaScript sender implementation</a>.
