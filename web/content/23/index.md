@@ -57,7 +57,7 @@ Something can be said to have BIP 23 Level 1 support if it implements at least:
 
 It can be said to have BIP 23 Level 2 support if it also implements:
 *  <a href=" mutations" target="_blank">BIP 23 Mutation "transactions/add"</a>
-*  <a href=" block-proposals" target="_blank">BIP 23 Block Proposals</a>
+*  <a href=" block-proposal" target="_blank">BIP 23 Block Proposals</a>
 
 
 <h3>Basic Pool Extensions</h3>

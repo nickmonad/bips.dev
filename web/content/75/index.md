@@ -341,7 +341,7 @@ For the following we assume the Sender already knows the Receiver's public key, 
 
 <h3>Sending Encrypted Payment Protocol Messages using EncryptedProtocolMessages</h3>
 
-*  Encrypt the serialized Payment Protocol message using AES-256-GCM setup as described in <a href=" ecdh-point-generation-and-aes256-gcm-mode-setup" target="_blank">ECDH Point Generation and AES-256 (GCM Mode) Setup</a>
+*  Encrypt the serialized Payment Protocol message using AES-256-GCM setup as described in <a href=" ecdh-point-generation-and-aes-256-gcm-mode-setup" target="_blank">ECDH Point Generation and AES-256 (GCM Mode) Setup</a>
 *  Create <a href=" encryptedprotocolmessage" target="_blank">EncryptedProtocolMessage</a> message
 *  Set **encrypted_message** to be the encrypted value of the Payment Protocol message
 *  **version** SHOULD be set to the highest version number the client understands (currently 1)
@@ -359,7 +359,7 @@ For the following we assume the Sender already knows the Receiver's public key, 
 <h3>Validating and Decrypting Payment Protocol Messages using EncryptedProtocolMessages</h3>
 
 *  The **nonce** MUST not be repeated. The service receiving the <a href=" encryptedprotocolmessage" target="_blank">EncryptedProtocolMessage</a> MAY use whatever method to make sure that the nonce is never repeated.
-*  Decrypt the serialized Payment Protocol message using AES-256-GCM setup as described in <a href=" ecdh-point-generation-and-aes256-gcm-mode-setup" target="_blank">ECDH Point Generation and AES-256 (GCM Mode) Setup</a>
+*  Decrypt the serialized Payment Protocol message using AES-256-GCM setup as described in <a href=" ecdh-point-generation-and-aes-256-gcm-mode-setup" target="_blank">ECDH Point Generation and AES-256 (GCM Mode) Setup</a>
 *  Deserialize the serialized Payment Protocol message
 
 
@@ -411,7 +411,7 @@ Clients SHOULD keep in mind Receivers can broadcast a transaction without return
 <h2>Public Key & Signature Encoding</h2>
 
 *  All x.509 certificates included in any message defined in this BIP MUST be DER [ITU.X690.1994] encoded.
-*  All EC public keys (**sender_public_key**, **receiver_public_key**) in any message defined in this BIP MUST be <a href="SECP256k1" target="_blank">http://www.secg.org/sec2-v2.pdf</a> ECDSA Public Key ECPoints encoded using <a href="SEC 2.3.3 Encoding" target="_blank">http://www.secg.org/sec1-v2.pdf</a>. Encoding MAY be compressed.
+*  All EC public keys (**sender_public_key**, **receiver_public_key**) in any message defined in this BIP MUST be <a href="https://www.secg.org/sec2-v2.pdf" target="_blank">SECP256k1</a> ECDSA Public Key ECPoints encoded using <a href="https://www.secg.org/sec1-v2.pdf" target="_blank">SEC 2.3.3 Encoding</a>. Encoding MAY be compressed.
 *  All ECC signatures included in any message defined in this BIP MUST use the SHA-256 hashing algorithm and MUST be DER [ITU.X690.1994] encoded.
 *  All OpenPGP certificates must follow <a href="https://tools.ietf.org/html/rfc4880" target="_blank">RFC4880</a>, sections 5.5 and 12.1.
 

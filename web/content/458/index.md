@@ -254,3 +254,8 @@ The verification algorithm is similar to <a href="/340" target="_blank">BIP340 B
 Half-aggregation specifies a new, optional construction for aggregating existing BIP 340 signatures.
 It does not change the validation of individual BIP 340 signatures and does not affect any existing Bitcoin consensus rules or protocol behavior.
 Therefore, this BIP introduces no backward compatibility concerns.
+
+<h2> Footnotes </h2>
+
+
+1. [^](#cite_ref_1) Among other pitfalls, using the specification with a curve whose order is not close to the size of the range of the nonce derivation function is insecure.

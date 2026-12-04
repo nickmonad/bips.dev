@@ -195,7 +195,7 @@ Characters must be URI encoded properly.
 
 <h3>Sending money via private key</h3>
 
-To send a payment to someone else first construct a new keypair. You may want to use a <a href="mini private key format" target="_blank">mini private key format</a>, or you may also use a full private key for more security depending on the amount being sent and how long you expect to pass before a claim. Now create and publish a transaction with an output of the amount you wish to send. Use this script in that output:
+To send a payment to someone else first construct a new keypair. You may want to use a <a href="https://en.bitcoin.it/wiki/Mini_private_key_format" target="_blank">mini private key format</a>, or you may also use a full private key for more security depending on the amount being sent and how long you expect to pass before a claim. Now create and publish a transaction with an output of the amount you wish to send. Use this script in that output:
 
 ```
  <pubkey> OP_CHECKSIG
@@ -219,7 +219,7 @@ This claims the money you were sent. Until your claim transaction has confirmed 
 
 <h3> Bitcoin clients </h3>
 
-*  <a href="Spesmilo" target="_blank">Spesmilo</a> supports all valid Bitcoin URIs, with Windows and KDE integration
+*  <a href="https://en.bitcoin.it/wiki/Spesmilo" target="_blank">Spesmilo</a> supports all valid Bitcoin URIs, with Windows and KDE integration
 
 
 <h3> Parsing amount </h3>

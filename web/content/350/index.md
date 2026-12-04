@@ -58,7 +58,7 @@ We first specify the new checksum algorithm, and then document how it should be 
 <h3>Bech32m</h3>
 
 
-Bech32m modifies the checksum of the Bech32 specification, replacing the constant _1_ that is xored into the checksum at the end with _0x2bc830a3_. The resulting checksum verification and creation algorithm (in Python, cf. the code in <a href="/173" target="_blank">Bech32 section</a>):
+Bech32m modifies the checksum of the Bech32 specification, replacing the constant _1_ that is xored into the checksum at the end with _0x2bc830a3_. The resulting checksum verification and creation algorithm (in Python, cf. the code in <a href="/173" target="_blank">BIP173 Bech32 section</a>):
 
 ```
 BECH32M_CONST = 0x2bc830a3

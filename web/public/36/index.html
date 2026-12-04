@@ -132,21 +132,21 @@
 <h2>Specification</h2>
 <p>Two new fields are added to the <code>version</code> command, after <code>extra_height</code>:</p>
 <table><thead><tr><th>Field Size</th><th>Description</th><th>Data type</th><th>Comments</th></tr></thead><tbody>
-<tr><td>1+</td><td>service_count</td><td><a href="Protocol_specification#variable-length-integer" target="_blank">var_int</a></td><td>Number of extra services</td></tr>
+<tr><td>1+</td><td>service_count</td><td><a href="https://en.bitcoin.it/wiki/Protocol_documentation#Variable_length_integer" target="_blank">var_int</a></td><td>Number of extra services</td></tr>
 <tr><td>?</td><td>service_list</td><td>service[]</td><td>List of service definitions</td></tr>
 </tbody></table>
 <p>The service definitions <code>service[]</code> are given in the following format:</p>
 <table><thead><tr><th>Field Size</th><th>Description</th><th>Data type</th><th>Comments</th></tr></thead><tbody>
-<tr><td>?</td><td>service_name</td><td><a href="#variable-length-string" target="_blank">var_str</a></td><td>Unique service identifier</td></tr>
+<tr><td>?</td><td>service_name</td><td><a href="https://en.bitcoin.it/wiki/Protocol_documentation#Variable_length_string" target="_blank">var_str</a></td><td>Unique service identifier</td></tr>
 <tr><td>4</td><td>service_version</td><td>uint32_t</td><td>Identifies service version being used by the node</td></tr>
-<tr><td>?</td><td>service_data</td><td><a href="#variable-length-string" target="_blank">var_str</a></td><td>Additional service-specific data</td></tr>
+<tr><td>?</td><td>service_data</td><td><a href="https://en.bitcoin.it/wiki/Protocol_documentation#Variable_length_string" target="_blank">var_str</a></td><td>Additional service-specific data</td></tr>
 </tbody></table>
 <p>A node MUST NOT announce two services with the same <code>service_name</code>. If a remote node sends such a <code>version</code> message the client MAY disconnect.</p>
 <p>The <code>service_version</code> is service-specific and can be any integer. Higher versions SHOULD be higher integers. When a service is standardized, it is assigned a <code>NODE_*</code> constant for use with the <code>services</code> field and future iterations of the protocol depend on the Bitcoin protocol version. Both the <code>NODE_*</code> flag and the custom service entry MAY be provided for the duration of a transitional period.</p>
 <p>Services SHOULD pass an empty string (0x00) as <code>service_data</code> and use a custom handshake to initialize their protocol, exchange information about capabilities etc. Note that to become a standardized service, a service MUST NOT rely on <code>service_data</code> since there is no corresponding mechanism for the standard services defined in the <code>services</code> field.</p>
 <p>However, services MAY use <code>service_data</code> if they do not intend to become standard services and need a simple way to transmit a small amount of initialization data. For example, a node offering a custom transport like UDP or WebSocket, may choose to announce this as a service and include the port number in <code>service_data</code>. The format for <code>service_data</code> is service-specific and may be any binary or ASCII data. For ease of debugging, a human-readable (ASCII) format is generally recommended.</p>
 <h3>Service identifier</h3>
-<p>Each service SHOULD choose a new identifier that is not used by any other service. To register a new identifier, add it to the <a href="Service identifiers" target="_blank">Service identifiers</a> wiki page along with the name of the maintainer and a way to contact them. Please do not register identifiers unless you are actually using them.</p>
+<p>Each service SHOULD choose a new identifier that is not used by any other service. To register a new identifier, add it to the Service identifiers wiki page along with the name of the maintainer and a way to contact them. Please do not register identifiers unless you are actually using them.</p>
 <p>Service identifiers that are reserved or used by an accepted BIP MUST NOT be used except in the way specified by that BIP.</p>
 <p>Service identifiers MUST be between five (5) and eleven (11) characters long. Service identifiers MUST use only ASCII characters, excluding: / * _ :</p>
 <p>Valid examples:</p>
