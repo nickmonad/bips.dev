@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="description" content="Read BIPs like a pro." />
+    <meta name="keywords" content="bitcoin, bitcoin improvement proposals, bip, bips, static, share" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <meta property="og:title" content="BIP 445: FROST Signing Protocol for BIP340 Signatures" />
+    <meta property="og:description" content="Read BIPs like a pro." />
+    <meta property="og:image" content="https://bips.dev/og-bips-dev.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BIP 445: FROST Signing Protocol for BIP340 Signatures" />
+    <meta name="twitter:description" content="Read BIPs like a pro." />
+    <meta name="twitter:creator" content="@nickmonad" />
+    <meta name="twitter:image" content="https://bips.dev/og-bips-dev.png" />
+
+    <title>BIP 445: FROST Signing Protocol for BIP340 Signatures</title>
+
+    
+        <link rel="stylesheet" href="/style.css" />
+    
+
+    <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+    <script src="/pagefind/pagefind-ui.js"></script>
+
+    <script defer data-domain="bips.dev" src="/js/script.js"></script>
+    <script>
+        // setup plausible function for custom events
+        window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }
+
+        // setup and initialize dark mode
+        // https://tailwindcss.com/docs/dark-mode
+        window.setTheme = function() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark')
+            } else {
+                document.documentElement.classList.remove('dark')
+            }
+        }
+        window.setTheme();
+
+        // searching via
+        // https://pagefind.app
+        window.addEventListener('DOMContentLoaded', function(event) {
+            new PagefindUI({
+                element: "#search",
+                hightlightParam: "highlight",
+                showImages: false,
+                showSubResults: true,
+                translations: {
+                    placeholder: "Search BIPs"
+                },
+                processTerm: function(term) {
+                    plausible('Search');
+                    return term;
+                }
+            });
+        });
+    </script>
+
+    <style>
+        /* variables to override on pagefind */
+        /* https://pagefind.app/docs/ui-usage/#customising-the-styles */
+        /* values are from tailwind: https://tailwindcss.com/docs/customizing-colors */
+        :root {
+            --pagefind-ui-primary: #334155;
+            --pagefind-ui-text: #334155;
+            --pagefind-ui-background: #ffffff;
+            --pagefind-ui-border-width: 1px;
+            --pagefind-ui-border-radius: 4px;
+        }
+
+        html.dark {
+            --pagefind-ui-primary: #d1d5db;
+            --pagefind-ui-text: #d1d5db;
+            --pagefind-ui-background: #18181b;
+            --pagefind-ui-border: #152028;
+        }
+
+        mark {
+            background-color: #ff9900 !important;
+            color: #6b7280 !important;
+        }
+    </style>
+</head>
+
+<body class="bg-white dark:bg-zinc-900">
+    <div class="container mx-auto flex justify-center">
+        <div data-pagefind-body class="min-w-full max-w-full lg:min-w-[1000px] lg:max-w-[1000px] px-6 py-10 space-y-10 text-slate-700 dark:text-gray-300">
+            
+    <div class="flex flex-col space-y-4 pt-4 md:pt-8">
+        <div class="flex justify-between">
+            <a href="/">Back to BIPs</a>
+            <div class="flex">
+                <svg id="toggleDark_light" class="hidden dark:flex w-6 h-6 hover:cursor-pointer" onclick="localStorage.theme = 'light'; window.setTheme()"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+                </svg>
+                <svg id="toggleDark_dark" class="flex dark:hidden w-6 h-6 hover:cursor-pointer" onclick="localStorage.theme = 'dark'; window.setTheme()"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+                </svg>
+            </div>
+        </div>
+        <div class="flex flex-col space-y-2">
+            <div data-pagefind-weight="10" class="text-2xl font-extrabold">BIP 445: FROST Signing Protocol for BIP340 Signatures</div>
+            <div class="flex justify-between">
+                <div class="text-xl font-semibold">2026-01-30</div>
+                <a href="https:&#x2F;&#x2F;github.com&#x2F;bitcoin&#x2F;bips&#x2F;blob&#x2F;master&#x2F;bip-0445.md" target="_blank">View on GitHub</a>
+            </div>
+        </div>
+
+        <article class="max-w-none prose prose-lg prose-zinc prose-p:leading-relaxed prose-a:font-bold prose-a:underline prose-a:decoration-2 prose-a:decoration-bitcoin prose-code:before:content-none prose-code:after:content-none prose-pre:bg-zinc-200 prose-pre:text-zinc-800 dark:prose-invert dark:prose-pre:bg-zinc-600 dark:prose-pre:text-white">
+            <pre><code>  BIP: 445
+  Title: FROST Signing Protocol for BIP340 Signatures
+  Authors: Sivaram Dhakshinamoorthy &lt;siv2ram@gmail.com&gt;
+  Status: Draft
+  Type: Specification
+  Assigned: 2026-01-30
+  License: CC0-1.0
+  Discussion: 2024-07-31: https:&#x2F;&#x2F;groups.google.com&#x2F;g&#x2F;bitcoindev&#x2F;c&#x2F;PeMp2HQl-H4&#x2F;m&#x2F;AcJtK0aKAwAJ
+  Version: 0.14.0
+  Requires: 340
+</code></pre>
+<h2 id="Abstract">Abstract</h2>
+<p>This document proposes a standard for the Flexible Round-Optimized Schnorr Threshold (FROST) signing protocol. The standard is compatible with <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a> public keys and signatures. It supports <em>tweaking</em>, which allows deriving <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">BIP32</a> child keys from the threshold public key and creating <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP341</a> Taproot outputs with key and script paths.</p>
+<h2 id="Copyright">Copyright</h2>
+<p>This document is made available under <a rel="noopener" target="_blank" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal</a>.
+The accompanying source code is licensed under the <a rel="noopener" target="_blank" href="https://opensource.org/license/mit">MIT license</a>.</p>
+<h2 id="Motivation">Motivation</h2>
+<p>The FROST signature scheme enables threshold Schnorr signatures. In a <em>t-of-n</em> threshold configuration, any <em>t</em><sup class="footnote-reference"><a href="#t-edge-cases">1</a></sup> participants can cooperatively produce a Schnorr signature that is indistinguishable from a signature produced by a single signer. FROST signatures are unforgeable as long as fewer than <em>t</em> participants are compromised. The signing protocol remains functional provided that at least <em>t</em> honest participants retain access to their secret shares.</p>
+<div class="footnote-definition" id="t-edge-cases"><sup class="footnote-definition-label">1</sup>
+<p>While <em>t = n</em> and <em>t = 1</em> are in principle supported, simpler alternatives are available in these cases. In the case <em>t = n</em>, using a dedicated <em>n-of-n</em> multi-signature scheme such as MuSig2 (see <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki">BIP327</a>) instead of FROST avoids the need for an interactive DKG (if using a trusted dealer for key generation is undesirable). The case <em>t = 1</em> can be realized by letting one participant generate an ordinary <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a> key pair and transmitting the key pair to every other participant, who can check its consistency and then simply use the ordinary <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a> signing algorithm. Participants still need to ensure that they agree on a key pair. The case <em>n = 1</em> is even simpler: it forces <em>t = 1</em>, and with no other participants to transmit the key pair to, the sole participant can directly use an ordinary <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a> key pair.</p>
+</div>
+<p>The IRTF has published <a rel="noopener" target="_blank" href="https://www.rfc-editor.org/rfc/rfc9591.html">RFC 9591</a>, which specifies the FROST signing protocol for several elliptic curve and hash function combinations, including secp256k1 with SHA-256, the cryptographic primitives used in Bitcoin. However, the signatures produced by RFC 9591 are incompatible with BIP340 Schnorr signatures due to the X-only public keys introduced in BIP340. Additionally, RFC 9591 does not specify key tweaking mechanisms, which are essential for Bitcoin applications such as <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">BIP32</a> key derivation and <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP341</a> Taproot. This document addresses these limitations by specifying a BIP340-compatible variant of FROST signing protocol that supports key tweaking.</p>
+<p>Following the initial publication of the FROST protocol[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2020/852">KG20</a>], several optimized variants have been proposed to improve computational efficiency and bandwidth optimization: FROST2[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2021/1375">CKM21</a>], FROST2-BTZ[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2022/833">BTZ21</a>], and FROST3[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2022/550">RRJSS</a>, <a rel="noopener" target="_blank" href="https://eprint.iacr.org/2023/899">CGRS23</a>]. Among these variants, FROST3 is the most efficient variant to date.</p>
+<p>This document specifies the FROST3 variant<sup class="footnote-reference"><a href="#frost3-security">2</a></sup>. The FROST3 signing protocol shares substantial similarities with the MuSig2 signing protocol specified in <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki">BIP327</a>. Accordingly, this specification adopts several design principles from BIP327, including support for key tweaking, partial signature verification, and identifiable abort mechanisms. We note that significant portions of this document have been directly adapted from BIP327 due to the similarities in the signing protocols. Key generation for FROST signing is out of scope for this document.</p>
+<div class="footnote-definition" id="frost3-security"><sup class="footnote-definition-label">2</sup>
+<p>FROST3 has been proven existentially unforgeable under the Algebraic One-More Discrete Logarithm (AOMDL) assumption, for both trusted dealer and distributed key generation using the SimplPedPop protocol[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2023/899">CGRS23</a>].</p>
+</div>
+<p>The on-chain footprint of a FROST Taproot output is essentially a single BIP340 public key, and a transaction spending the output only requires a single signature cooperatively produced by at least <em>t</em> signers. This is <strong>more compact</strong> and has <strong>lower verification cost</strong> than each signer providing an individual public key and signature, as would be required by a <em>t-of-n</em> policy implemented using <code>OP_CHECKSIGADD</code> as introduced in <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki">BIP342</a>.
+As a side effect, the number <em>n</em> of participants is not limited by consensus rules. This document bounds <em>n</em> at 128 for security reasons<sup class="footnote-reference"><a href="#n-bound">3</a></sup>, which covers practical setups.</p>
+<p>Moreover, FROST offers a <strong>higher level of privacy</strong> than <code>OP_CHECKSIGADD</code>: FROST Taproot outputs are indistinguishable for a blockchain observer from regular, single-signer Taproot outputs even though they are actually controlled by multiple signers. By tweaking the threshold public key, the shared Taproot output can have script spending paths that are hidden unless used.</p>
+<h2 id="Overview">Overview</h2>
+<p>Implementers must make sure to understand this section thoroughly to avoid subtle mistakes that may lead to catastrophic failure.</p>
+<h3 id="Optionality_of_Features">Optionality of Features</h3>
+<p>The goal of this proposal is to support a wide range of possible application scenarios.
+Given a specific application scenario, some features may be unnecessary or not desirable, and implementers can choose not to support them.
+Such optional features include:</p>
+<ul>
+<li>Applying plain tweaks after x-only tweaks.</li>
+<li>Applying tweaks at all.</li>
+<li>Dealing with messages that are not exactly 32 bytes.</li>
+<li>Identifying a malicious signer after aborting (aborting itself remains mandatory).</li>
+</ul>
+<p>If applicable, the corresponding algorithms should simply fail when encountering inputs unsupported by a particular implementation. (For example, the signing algorithm may fail when given a message which is not 32 bytes.)
+Similarly, the test vectors that exercise the unimplemented features should be re-interpreted to expect an error, or be skipped if appropriate.</p>
+<h3 id="Key_Material_and_Setup">Key Material and Setup</h3>
+<p>A FROST key generation protocol configures a group of <em>n</em> participants with a <em>threshold public key</em> (representing a <em>t-of-n</em> threshold policy).
+The corresponding <em>threshold secret key</em> is Shamir secret-shared among all <em>n</em> participants, where each participant holds a distinct long-term <em>secret share</em>.<sup class="footnote-reference"><a href="#t-one-shares">4</a></sup>
+This ensures that any subset of at least <em>t</em> participants can jointly run the FROST signing protocol to produce a signature under the <em>threshold secret key</em>.</p>
+<div class="footnote-definition" id="t-one-shares"><sup class="footnote-definition-label">4</sup>
+<p>In a <em>1-of-n</em> setup, every participant's <em>secret share</em> equals the <em>threshold secret key</em>.</p>
+</div>
+<p>Key generation for FROST signing is out of scope for this document. Implementations can use either a trusted dealer setup, as specified in <a rel="noopener" target="_blank" href="https://www.rfc-editor.org/rfc/rfc9591.html#name-trusted-dealer-key-generati">Appendix C of RFC 9591</a>, or a distributed key generation (DKG) protocol such as <a rel="noopener" target="_blank" href="https://github.com/BlockstreamResearch/bip-frost-dkg">ChillDKG</a>. The appropriate choice depends on the implementation's trust model and operational requirements.</p>
+<p>This protocol distinguishes between two public key formats: <em>plain public keys</em> are 33-byte compressed public keys traditionally used in Bitcoin, while <em>X-only public keys</em> are 32-byte keys defined in <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a>.
+Key generation protocols produce <em>public shares</em> and <em>threshold public keys</em> in the plain format. During signing, we conditionally negate <em>secret shares</em> to ensure the resulting threshold signature verifies under the corresponding <em>X-only threshold public key</em>.</p>
+<blockquote>
+<p>[!WARNING]
+Key generation protocols must output a Taproot-safe <em>threshold public key</em>: one committed to an unspendable script path as recommended in <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki#cite_note-23">BIP341</a>. This prevents a malicious party from embedding a hidden script path during key generation that would allow them to bypass the <em>t-of-n</em> threshold policy.</p>
+</blockquote>
+<h4 id="Protocol_Parties_and_Network_Setup">Protocol Parties and Network Setup</h4>
+<p>There are <em>u</em> (where <em>1 ≤ t ≤ u ≤ n ≤ 128</em>)<sup class="footnote-reference"><a href="#n-bound">3</a></sup> signers<sup class="footnote-reference"><a href="#participant-vs-signer">5</a></sup> and one coordinator initiating the FROST signing protocol.
+Each participant has a point-to-point communication link to the coordinator. Participants need no direct links to each other.</p>
+<div class="footnote-definition" id="n-bound"><sup class="footnote-definition-label">3</sup>
+<p>The bound on <em>n</em> protects against adaptive forgery attacks (the attacker chooses which participants to compromise after seeing the public shares). Such an attacker can forge with fewer than <em>t</em> compromised participants if it can solve the Low-Dimensional Vector Representation (LDVR) problem[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2025/1001">CS25</a>][<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2025/1061">CKKTZ25</a>], which becomes feasible for large enough <em>n</em>[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2026/2126">GT26</a>]. For <em>n ≤ 131</em>, LDVR is provably hard for any threshold at the 128-bit security level of secp256k1[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2025/1061">CKKTZ25</a>]. This document requires <em>n ≤ 128</em> to leave a margin.</p>
+</div>
+<div class="footnote-definition" id="participant-vs-signer"><sup class="footnote-definition-label">5</sup>
+<p>This document says <em>participant</em> for anyone who took part in key generation, all <em>n</em> of them, and <em>signer</em> for a participant taking part in the current signing session, the <em>u</em> of them. Key material issued during key generation keeps the participant label, so <em>secshare</em>, <em>pubshare</em>, and the identifiers stay participant values even when a signer supplies them to an algorithm.</p>
+</div>
+<p>If there is no dedicated coordinator, one of the signers can act as the coordinator. Alternatively, the protocol can run without any coordinator, with each signer sending its contributions to every other signer (as in <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki">BIP327</a>) and performing the coordinator's aggregation, verification, and publishing steps itself. In that case, the signers must agree on the signer set, the message, and the tweaks, and must receive the same contributions from one another. This document does not specify how they reach this agreement or deliver their messages.</p>
+<p>This document is written from the coordinator's perspective because implementations are likely to reuse the coordinator from their key generation method, such as ChillDKG or a trusted dealer setup.</p>
+<h4 id="Signing_Inputs_and_Outputs">Signing Inputs and Outputs</h4>
+<p>Signing takes two inputs.
+The first is a participant's long-term <em>secret share</em>, individual to each participant and never shared with anyone.
+The second is a <a href="https://bips.dev/445/#threshold-info">Threshold Info</a>, common to all participants and the coordinator, consisting of the threshold <em>t</em>, the threshold public key, and the participants' public shares indexed by their identifiers.</p>
+<p>The threshold public key and public shares a signer uses must come from its own threshold info, an output of key generation, and <strong>never</strong> from the coordinator. The coordinator contributes only the selected signer identifiers and the aggregate nonce.</p>
+<p>Once the coordinator has selected the signers, each signer forms the <a href="https://bips.dev/445/#session-context">Session Context</a> that the second communication round operates on: it looks up the selected identifiers in its own threshold info to obtain their public shares, and adds the aggregate nonce, the tweaks, and the message.</p>
+<p>This signing protocol is compatible with any key generation protocol that produces valid FROST keys.
+Valid keys satisfy: (1) each <em>secret share</em> is a Shamir share of the <em>threshold secret key</em>, and (2) each <em>public share</em> equals the scalar multiplication <em>secshare · G</em>.<sup class="footnote-reference"><a href="#chilldkg-keys">6</a></sup>
+Before signing, the threshold info must pass <em>ValidateThresholdInfo</em>, which checks that every signer set selectable from its public shares reproduces the threshold public key.
+Running it on a threshold info containing all <em>n</em> public shares therefore validates the entire key material, except the secret shares, which it never sees.
+<em>GetSessionValues</em> repeats this check for the one signer set the coordinator selected, when the public shares are present.</p>
+<div class="footnote-definition" id="chilldkg-keys"><sup class="footnote-definition-label">6</sup>
+<p>ChillDKG satisfies both conditions, so its <a rel="noopener" target="_blank" href="https://github.com/BlockstreamResearch/bip-frost-dkg#dkg-outputs">DKG output</a> can be used directly as key material.</p>
+</div>
+<blockquote>
+<p>[!IMPORTANT]
+Passing <em>ValidateThresholdInfo</em> ensures that the supplied key generation output is compatible with this signing protocol, but not that combining the key generation method with this signing protocol is secure.
+FROST3 combined with the SimplPedPop DKG is proven unforgeable[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2023/899">CGRS23</a>]. An honest trusted dealer produces the same key distribution as a SimplPedPop run in which all participants behave honestly, so this result also covers a trusted dealer.
+ChillDKG builds on SimplPedPop and argues its security from this result, so it can be used with this signing protocol.
+Any other key generation method needs its own security analysis for its combination with this signing protocol.</p>
+</blockquote>
+<p>The output of the FROST signing protocol is a BIP340 Schnorr signature that verifies under the <em>X-only threshold public key</em> as if it were produced by a single signer using the <em>threshold secret key</em>.</p>
+<h3 id="General_Signing_Flow">General Signing Flow</h3>
+<p>A signing session requires at least <em>t</em> participants and one coordinator. Across the two communication rounds, the coordinator has five responsibilities:</p>
+<ol>
+<li>Choosing the signers from among the participants.</li>
+<li>Relaying contributions and session data to and from the signers.</li>
+<li>Aggregating the signers' nonces and partial signatures.</li>
+<li>Identifying the malicious signer when a contribution is invalid.</li>
+<li>Publishing the resulting signature.</li>
+</ol>
+<p>How the coordinator chooses the signers is outside the scope of this document.
+The selected signers' identifiers and public shares become part of the <a href="https://bips.dev/445/#session-context">Session Context</a> assembled in the second communication round.
+The <em>threshold public key</em> may optionally be tweaked by initializing a <a href="https://bips.dev/445/#tweak-context">Tweak Context</a>, which all signers must agree on before the second communication round.</p>
+<p>Whenever they want to sign a message, the basic order of operations to create a threshold signature is as follows:</p>
+<p><strong>First communication round:</strong>
+Each participant runs <em>NonceGen</em> to compute their <em>secnonce</em> and <em>pubnonce</em>.<sup class="footnote-reference"><a href="#nonce-serialization-detail">7</a></sup>
+Each participant sends their <em>pubnonce</em> to the coordinator, who selects the signers, aggregates their <em>pubnonces</em> using <em>NonceAgg</em> to produce an aggregate nonce, and sends it back to them.<sup class="footnote-reference"><a href="#signer-selection">8</a></sup></p>
+<div class="footnote-definition" id="nonce-serialization-detail"><sup class="footnote-definition-label">7</sup>
+<p>We treat the <em>secnonce</em> and <em>pubnonce</em> as grammatically singular even though they include serializations of two scalars and two elliptic curve points, respectively.
+This treatment may be confusing for readers familiar with the internal workings of FROST.
+However, the internal structure of the <em>secnonce</em> and the <em>pubnonce</em> is a technical detail that is irrelevant for users of FROST interfaces.</p>
+</div>
+<div class="footnote-definition" id="signer-selection"><sup class="footnote-definition-label">8</sup>
+<p>The coordinator may request <em>pubnonces</em> from more than <em>u</em> participants, even all <em>n</em> of them, and select the signers afterwards, e.g., the first <em>t</em> participants that respond. The <em>pubnonces</em> of participants that are not selected are simply never aggregated. The robust signing wrapper ROAST[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2022/550">RRJSS</a>] relies on exactly this pattern.</p>
+</div>
+<p><strong>Second communication round:</strong>
+At this point, every signer has the required data to sign, which, in the algorithms specified below, is stored in a data structure called <a href="https://bips.dev/445/#session-context">Session Context</a>.
+Every signer computes a partial signature by running <em>Sign</em> with their long-term <em>secret share</em>, <em>secnonce</em> and the session context.
+Then, each signer sends their partial signature to the coordinator, who runs <em>PartialSigAgg</em> to produce the final signature.
+If all parties behaved honestly, the result passes <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a> verification.</p>
+<p>The coordinator may relay the signers' individual <em>pubnonces</em> and partial signatures instead of their aggregates. Each signer can then run <em>NonceAgg</em>, <em>PartialSigVerify</em>, and <em>PartialSigAgg</em> itself, but still relies on the coordinator to relay the same lists to every signer.</p>
+<blockquote>
+<p>[!TIP]
+A coordinator can add anti-exfiltration protection without any change to this protocol, as long as every signer sends its <em>pubnonce</em> in the first communication round. Specifying this is left to a separate document.</p>
+</blockquote>
+<p><img src="https://bips.dev/445/./bip-0445/docs/frost-signing-flow.svg" alt="Frost signing flow" /></p>
+<p>A malicious coordinator can cause the signing session to fail but cannot compromise the unforgeability of the scheme. Even when colluding with up to <em>t-1</em> signers, a malicious coordinator cannot forge a signature.</p>
+<blockquote>
+<p>[!WARNING]
+The <em>Sign</em> algorithm must <strong>not</strong> be executed twice with the same <em>secnonce</em>.
+Reusing a <em>secnonce</em> can enable secret-share recovery.
+To avoid accidental reuse of <em>secnonce</em>, an implementation may securely erase the <em>secnonce</em> argument by overwriting it with 64 zero bytes after it has been read by <em>Sign</em>.
+A <em>secnonce</em> consisting of only zero bytes is invalid for <em>Sign</em> and will cause it to fail.</p>
+</blockquote>
+<p>To simplify the specification of the algorithms, some intermediary values are unnecessarily recomputed from scratch, e.g., when executing <em>GetSessionValues</em> multiple times.
+Actual implementations can cache these values.
+As a result, the <a href="https://bips.dev/445/#session-context">Session Context</a> may look very different in implementations or may not exist at all.</p>
+<blockquote>
+<p>[!WARNING]
+The computation of <em>GetSessionValues</em> and storage of the result must be protected against modification from an untrusted third party.
+Such a party would have complete control over the threshold public key and message to be signed.</p>
+</blockquote>
+<h3 id="Nonce_Generation">Nonce Generation</h3>
+<p><em>NonceGen</em> must have access to a high-quality random generator to draw an unbiased, uniformly random value <em>rand</em>.</p>
+<blockquote>
+<p>[!WARNING]
+In contrast to BIP340 signing, the values <em>k<sub>1</sub></em> and <em>k<sub>2</sub></em> <strong>must not be derived deterministically</strong> from the session parameters, because deterministic nonces enable a complete key-recovery attack in multi-party discrete-logarithm signatures[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2018/068">MPSW18</a>].<sup class="footnote-reference"><a href="#det-nonce">9</a></sup></p>
+</blockquote>
+<p>The optional arguments to <em>NonceGen</em> enable a defense-in-depth mechanism that may prevent secret share exposure if <em>rand</em> is accidentally not drawn uniformly at random.
+If the value <em>rand</em> was identical in two <em>NonceGen</em> invocations, but any other argument was different, the <em>secnonce</em> would still be guaranteed to be different as well (with overwhelming probability), and thus accidentally using the same <em>secnonce</em> for <em>Sign</em> in both sessions would be avoided.
+Therefore, it is recommended to provide the optional arguments <em>secshare</em>, <em>signer_id</em>, <em>pubshare</em>, <em>thresh_pk_xonly</em>, and <em>m</em> if these session parameters are already determined during nonce generation.
+The auxiliary input <em>extra_in</em> can contain additional contextual data that has a chance of changing between <em>NonceGen</em> runs,
+e.g., a supposedly unique session id (taken from the application), a session counter wide enough not to repeat in practice, any nonces by other signers (if already known), or the serialization of a data structure containing multiple of the above.
+However, the protection provided by the optional arguments should only be viewed as a last resort.
+In most conceivable scenarios, the assumption that the arguments are different between two executions of <em>NonceGen</em> is relatively strong, particularly when facing an active adversary.</p>
+<p>In some applications, the coordinator may enable preprocessing of nonce generation to reduce signing latency.
+Participants run <em>NonceGen</em> to generate a batch of <em>pubnonce</em> values before the message or the signer set<sup class="footnote-reference"><a href="#preprocess-round1">10</a></sup> is known, which are stored with the coordinator (e.g., on a centralized server).
+During this preprocessing phase, only the available arguments are provided to <em>NonceGen</em>.
+When a signing session begins, the coordinator selects and aggregates <em>pubnonces</em> of the signers, enabling them to run <em>Sign</em> immediately once the message is determined.
+This way, the final signature is created quicker and with fewer round trips.
+However, applications that use this method presumably store the nonces for a longer time and must therefore be even more careful not to reuse them.
+Generating the nonces ahead of time in this manner does not affect the unforgeability of the scheme if nonce reuse is properly excluded,
+but this method is not compatible with the defense-in-depth mechanism described in the previous paragraph.</p>
+<div class="footnote-definition" id="det-nonce"><sup class="footnote-definition-label">9</sup>
+<p>A signer's partial signature has the form <em>s = k<sub>1</sub> + b k<sub>2</sub> + e λ d</em>, where <em>(k<sub>1</sub>, k<sub>2</sub>)</em> is the secret nonce, <em>d</em> is the secret share, and the coefficients <em>b</em> (nonce coefficient), <em>e</em> (challenge), and <em>λ</em> (Lagrange interpolation over the signer set) are public. With deterministic nonces, an honest signer reproduces the identical <em>(k<sub>1</sub>, k<sub>2</sub>)</em> on every signing attempt for a given message. A malicious co-signer exploits this by replaying the session three times on that message and contributing a different nonce each time, which changes the aggregate nonce and therefore both <em>b</em> and <em>e</em>, while <em>λ</em> stays fixed because the signer set is unchanged. The three resulting partial signatures form three linear equations in the unknowns <em>(k<sub>1</sub>, k<sub>2</sub>, d)</em>, which the co-signer solves to recover the victim's secret share <em>d</em>. This adapts the derandomization attack from Section 3.2 ("Derandomized Signing") of [<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2018/068">MPSW18</a>], and a similar replay attack is noted for the stateless deterministic signing case in <sup class="footnote-reference"><a href="#det-signer-set">11</a></sup>.</p>
+</div>
+<div class="footnote-definition" id="preprocess-round1"><sup class="footnote-definition-label">10</sup>
+<p>When preprocessing <em>NonceGen</em> round, the coordinator can store the <em>pubnonces</em> alongside the participants' identifiers and public shares, as these are generated and stored before the signing session begins.</p>
+</div>
+<p>FROST signers are typically stateful: they generate <em>secnonce</em>, store it, and later use it to produce a partial signature after receiving the aggregated nonce.
+However, stateless signing is possible when one signer obtains the aggregate nonce of all OTHER signers before generating their own nonce.
+The coordinator collects the other signers' <em>pubnonces</em>, computes their aggregate (<em>aggothernonce</em>), and provides it to the stateless signer.
+The stateless signer then runs <em>NonceGen</em>, adds <em>aggothernonce</em> to its <em>pubnonce</em> as in <em>DeterministicSign</em>, runs <em>Sign</em>, and sends its <em>pubnonce</em> and partial signature together to the coordinator, which computes the aggregate nonce of all signers and sends it to the other signers.
+Stateless signers may want to consider signing deterministically (see <a href="https://bips.dev/445/#modifications-to-nonce-generation">Modifications to Nonce Generation</a>) to remove the reliance on the random number generator in the <em>NonceGen</em> algorithm.</p>
+<h3 id="Identifying_Malicious_Signers">Identifying Malicious Signers</h3>
+<p>The signing protocol makes it possible to identify malicious signers who send invalid contributions to a signing session in order to make the signing session abort and prevent the honest signers from obtaining a valid signature.
+This property is called "identifiable aborts" and ensures that honest parties can assign blame to malicious signers who cause an abort in the signing protocol.</p>
+<p>Aborts are identifiable for an honest party if the following conditions hold in a signing session:</p>
+<ul>
+<li>The contributions received from all signers have not been tampered with (e.g., because they were sent over authenticated connections).</li>
+<li>Nonce aggregation is performed honestly (e.g., because the coordinator is trusted to aggregate the <em>pubnonces</em> correctly).</li>
+<li>The partial signatures received from all signers are verified using the algorithm <em>PartialSigVerify</em>.</li>
+</ul>
+<p>If these conditions hold and an honest party (signer or coordinator) runs an algorithm that fails due to invalid protocol contributions from malicious signers, then the algorithm run by the honest party will output the index (within the input list) of exactly one malicious signer.
+Lists in this document are indexed from 1, while the reference implementation and test vectors use 0-based list positions.
+Additionally, whenever more than one honest party runs an aborting algorithm on the same contributions, they all identify the same malicious signer.</p>
+<p>When the coordinator relays only aggregates, signers cannot check nonce aggregation themselves and must assume that the coordinator aggregates honestly (the second condition above). Only the coordinator receives every signer's contribution and can verify all partial signatures using <em>PartialSigVerify</em>.</p>
+<h4 id="Further_Remarks">Further Remarks</h4>
+<p>Some of the algorithms specified below may also assign blame to a malicious coordinator.
+While this is possible for some particular misbehavior of the coordinator, it is not guaranteed that a malicious coordinator can be identified.
+More specifically, a malicious coordinator (whose existence violates the second condition above) can always make signing abort and wrongly hold honest signers accountable for the abort (e.g., by claiming to have received an invalid contribution from a particular honest signer).</p>
+<p>The only purpose of the algorithm <em>PartialSigVerify</em> is to ensure identifiable aborts, and it is not necessary to use it when identifiable aborts are not desired.
+In particular, partial signatures are <em>not</em> signatures.
+An adversary can forge a partial signature, i.e., create a partial signature without knowing the secret share for that particular participant public share.<sup class="footnote-reference"><a href="#partialsig-forgery">12</a></sup>
+However, if <em>PartialSigVerify</em> succeeds for all partial signatures then <em>PartialSigAgg</em> will return a valid Schnorr signature.</p>
+<div class="footnote-definition" id="partialsig-forgery"><sup class="footnote-definition-label">12</sup>
+<p>Assume a malicious signer intends to forge a partial signature for the signer with public share <em>P</em>. It participates in the signing session pretending to be two distinct signers: one with the public share <em>P</em> and the other with its own public share. The adversary then sets the nonce for the second signer in such a way that allows it to generate a partial signature for <em>P</em>. As a side effect, it cannot generate a valid partial signature for its own public share. An explanation of the steps required to create a partial signature forgery can be found in <a rel="noopener" target="_blank" href="https://gist.github.com/siv2r/0eab97bae9b7186ef2a4919e49d3b426">this document</a>.</p>
+</div>
+<h3 id="Tweaking_the_Threshold_Public_Key">Tweaking the Threshold Public Key</h3>
+<p>The threshold public key can be <em>tweaked</em>, which modifies the key as defined in the <a href="https://bips.dev/445/#tweaking-definition">Tweaking Definition</a> subsection.<sup class="footnote-reference"><a href="#no-pubshare-tweaking">13</a></sup>
+In order to apply a tweak, the Tweak Context output by <em>TweakCtxInit</em> is provided to the <em>ApplyTweak</em> algorithm with the <em>is_xonly_t</em> argument set to false for plain tweaking and true for X-only tweaking.
+The resulting Tweak Context can be used to apply another tweak with <em>ApplyTweak</em> or obtain the threshold public key with <em>GetXonlyPubkey</em> or <em>GetPlainPubkey</em>.</p>
+<div class="footnote-definition" id="no-pubshare-tweaking"><sup class="footnote-definition-label">13</sup>
+<p>As opposed to MuSig2, tweaking a single participant's public share (which could be seen as the FROST equivalent to an individual public key) is not meaningful in FROST and thus unsupported. As a consequence, the <em>secnonce</em> need not commit to the public share (see <sup class="footnote-reference"><a href="#secnonce-vs-bip327">14</a></sup>).</p>
+</div>
+<p>The purpose of supporting tweaking is to ensure compatibility with existing uses of tweaking, i.e., that the result of signing is a valid signature for the tweaked public key.
+The FROST signing algorithms take arbitrary tweaks as input but accepting arbitrary tweaks may negatively affect the security of the scheme.<sup class="footnote-reference"><a href="#arbitrary-tweaks">15</a></sup>
+Instead, signers should obtain the tweaks according to other specifications.
+This typically involves deriving the tweaks from a hash of the threshold public key and some other information.
+Depending on the specific scheme that is used for tweaking, either the plain or the X-only threshold public key is required.
+For example, to do <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">BIP32</a> derivation, you call <em>GetPlainPubkey</em> to be able to compute the tweak, whereas <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP341</a> TapTweaks require X-only public keys that are obtained with <em>GetXonlyPubkey</em>.</p>
+<div class="footnote-definition" id="arbitrary-tweaks"><sup class="footnote-definition-label">15</sup>
+<p>It is an open question whether allowing <em>arbitrary</em> tweaks from an adversary affects the unforgeability of FROST. The standard tweaking used for <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">BIP32</a> derivation and <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP341</a> Taproot corresponds to re-randomizing the threshold public key with an additive tweak derived via a hash function, which has been proven to preserve unforgeability under the same AOMDL assumption (in the random oracle model) that underlies plain FROST[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2024/436">GK24</a>].</p>
+</div>
+<p>The tweak mode provided to <em>ApplyTweak</em> depends on the application:
+Plain tweaking can be used to derive child public keys from a threshold public key using <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">BIP32</a>.
+On the other hand, X-only tweaking is required for Taproot tweaking per <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP341</a>.
+A Taproot-tweaked public key commits to a <em>script path</em>, allowing users to create transaction outputs that are spendable either with a FROST threshold signature or by providing inputs that satisfy the script path.
+Script path spends require a control block that contains a parity bit for the tweaked X-only public key.</p>
+<!-- markdownlint-disable-next-line MD011 -->
+<p>The bit can be obtained with <em>GetPlainPubkey(tweak_ctx)[0] &amp; 1</em>.</p>
+<h2 id="Algorithms">Algorithms</h2>
+<p>The following specification of the algorithms has been written with a focus on clarity. As a result, the specified algorithms are not always optimal in terms of computation and space. In particular, some values are recomputed but can be cached in actual implementations (see <a href="https://bips.dev/445/#general-signing-flow">General Signing Flow</a>).</p>
+<p>Each algorithm states the byte length of its inputs where one is required. If an input has any other length, the algorithm fails.</p>
+<h3 id="Notation">Notation</h3>
+<p>The algorithms are defined over the <strong><a rel="noopener" target="_blank" href="https://www.secg.org/sec2-v2.pdf">secp256k1</a> group and its associated scalar field</strong>. We note that adapting this proposal to other elliptic curves is not straightforward and can result in an insecure scheme.</p>
+<h4 id="Cryptographic_Types_and_Operations">Cryptographic Types and Operations</h4>
+<p>We rely on the following types and conventions throughout this document:</p>
+<ul>
+<li><strong>Types:</strong> Points on the curve are represented by the object <em>GE</em>, and scalars are represented by <em>Scalar</em>.</li>
+<li><strong>Naming:</strong> Points are denoted using uppercase letters (e.g., <em>P</em>, <em>Q</em>), while scalars are denoted using lowercase letters (e.g., <em>r</em>, <em>s</em>).</li>
+<li><strong>Mathematical Context:</strong> Points are group elements under elliptic curve addition. The group includes all points on the secp256k1 curve plus the point at infinity (the identity element).</li>
+<li><strong>Arithmetic:</strong> The operators +, -, and · are overloaded depending on their operands:
+<ul>
+<li><strong>Scalar Arithmetic:</strong> When applied to two <em>Scalar</em> operands, +, -, and · denote integer addition, subtraction, and multiplication modulo the group order.</li>
+<li><strong>Point Addition:</strong> When applied to two <em>GE</em> operands, + denotes the elliptic curve <a rel="noopener" target="_blank" href="https://en.wikipedia.org/wiki/Elliptic_curve#The_group_law">group addition operation</a>.</li>
+<li><strong>Scalar Multiplication:</strong> The notation r · P denotes <a rel="noopener" target="_blank" href="https://en.wikipedia.org/wiki/Elliptic_curve_point_multiplication">scalar multiplication</a> (the repeated addition of point P, r times).</li>
+</ul>
+</li>
+</ul>
+<p>The reference code vendors the secp256k1lab library to handle underlying arithmetic, serialization, deserialization, and auxiliary functions. To improve the readability of this specification, we utilize simplified notation aliases for the library's internal methods, as mapped below:</p>
+<!-- markdownlint-disable MD033 -->
+<table><thead><tr><th>Notation</th><th>secp256k1lab</th><th>Description</th></tr></thead><tbody>
+<tr><td><em>p</em></td><td><em>FE.SIZE</em></td><td>Field element size</td></tr>
+<tr><td><em>ord</em></td><td><em>GE.ORDER</em>, <em>Scalar.SIZE</em></td><td>Group order</td></tr>
+<tr><td><em>G</em></td><td><em>G</em></td><td>The secp256k1 generator point</td></tr>
+<tr><td><em>inf_point</em></td><td><em>GE()</em></td><td>The infinity point</td></tr>
+<tr><td><em>is_infinity(P)</em></td><td><em>P.infinity</em></td><td>Returns whether <em>P</em> is the point at infinity</td></tr>
+<tr><td><em>x(P)</em></td><td><em>P.x</em></td><td>Returns the x-coordinate of a non-infinity point <em>P</em>, in the range <em>[0, p−1]</em></td></tr>
+<tr><td><em>y(P)</em></td><td><em>P.y</em></td><td>Returns the y-coordinate of a non-infinity point <em>P</em>, in the range <em>[0, p-1]</em></td></tr>
+<tr><td><em>has_even_y(P)</em></td><td><em>P.has_even_y()</em></td><td>Returns whether <em>P</em> has an even y-coordinate</td></tr>
+<tr><td><em>with_even_y(P)</em></td><td>-</td><td>Returns the version of point <em>P</em> that has an even y-coordinate. If <em>P</em> already has an even y-coordinate (or is infinity), it is returned unchanged. Otherwise, its negation <em>-P</em> is returned</td></tr>
+<tr><td><em>xbytes(P)</em></td><td><em>P.to_bytes_xonly()</em></td><td>Returns the 32-byte x-only serialization of a non-infinity point <em>P</em></td></tr>
+<tr><td><em>cbytes(P)</em></td><td><em>P.to_bytes_compressed()</em></td><td>Returns the 33-byte compressed serialization of a non-infinity point <em>P</em></td></tr>
+<tr><td><em>cbytes_ext(P)</em></td><td><em>P.to_bytes_compressed<br>_with_infinity()</em></td><td>Returns the 33-byte compressed serialization of a point <em>P</em>. If <em>P</em> is the point at infinity, it is encoded as a 33-byte array of zeros.</td></tr>
+<tr><td><em>cpoint(b)</em></td><td><em>GE.from_bytes_compressed(b)</em></td><td>Decodes a 33-byte compressed serialization <em>b</em> into a non-infinity point</td></tr>
+<tr><td><em>cpoint_ext(b)</em></td><td><em>GE.from_bytes_compressed<br>_with_infinity(b)</em></td><td>Decodes a 33-byte compressed serialization <em>b</em> into a point. If <em>b</em> is a 33-byte array of zeros, it returns the point at infinity</td></tr>
+<tr><td><em>scalar_to_bytes(s)</em></td><td><em>s.to_bytes()</em></td><td>Returns the 32-byte serialization of a scalar <em>s</em></td></tr>
+<tr><td><em>scalar_from_bytes_checked(b)</em></td><td><em>Scalar.from_bytes_checked(b)</em></td><td>Deserializes a 32-byte array <em>b</em> to a scalar, fails if the value is ≥ <em>ord</em></td></tr>
+<tr><td><em>scalar_from_bytes<br>_nonzero_checked(b)</em></td><td><em>Scalar.from_bytes<br>_nonzero_checked(b)</em></td><td>Deserializes a 32-byte array <em>b</em> to a scalar, fails if the value is zero or ≥ <em>ord</em></td></tr>
+<tr><td><em>scalar_from_bytes_wrapping(b)</em></td><td><em>Scalar.from_bytes_wrapping(b)</em></td><td>Deserializes a 32-byte array <em>b</em> to a scalar, reducing the value modulo <em>ord</em></td></tr>
+<tr><td><em>hash<sub>tag</sub>(x)</em></td><td><em>tagged_hash(tag, x)</em></td><td>Computes a 32-byte domain-separated hash of the byte array <em>x</em>. The output is <em>SHA256(SHA256(tag) || SHA256(tag) || x)</em>, where <em>tag</em> is UTF-8 encoded string unique to the context</td></tr>
+<tr><td><em>random_bytes(n)</em></td><td>-</td><td>Returns <em>n</em> bytes, sampled uniformly at random using a cryptographically secure pseudorandom number generator (CSPRNG)</td></tr>
+<tr><td><em>xor_bytes(a, b)</em></td><td><em>xor_bytes(a, b)</em></td><td>Returns byte-wise xor of <em>a</em> and <em>b</em></td></tr>
+</tbody></table>
+<!-- markdownlint-enable MD033 -->
+<h4 id="Auxiliary_and_Byte-string_Operations">Auxiliary and Byte-string Operations</h4>
+<p>The following helper functions and notation are used for operations on standard integers and byte arrays, independent of curve arithmetic. Note that like Scalars, these variables are denoted by lowercase letters (e.g., <em>x</em>, <em>n</em>); the intended type is implied by context.</p>
+<table><thead><tr><th>Notation</th><th>Description</th></tr></thead><tbody>
+<tr><td><em>||</em></td><td>Refers to byte array concatenation</td></tr>
+<tr><td><em>len(x)</em></td><td>Returns the length of the byte array <em>x</em> in bytes</td></tr>
+<tr><td><em>x[i:j]</em></td><td>Returns the sub-array of the byte array <em>x</em> starting at index <em>i</em> (inclusive) and ending at <em>j</em> (exclusive). The result has length <em>j - i</em></td></tr>
+<tr><td><em>empty_bytestring</em></td><td>A constant representing an empty byte array where length is 0</td></tr>
+<tr><td><em>bytes(n, x)</em></td><td>Returns the big-endian <em>n</em>-byte encoding of the integer <em>x</em></td></tr>
+<tr><td><em>has_duplicates(lst)</em></td><td>Returns <em>True</em> if any element in <em>lst</em> appears more than once, <em>False</em> otherwise</td></tr>
+<tr><td><em>sorted(lst)</em></td><td>Returns a new list containing the elements of <em>lst</em> arranged in ascending order</td></tr>
+<tr><td><em>(a, b, ...)</em></td><td>Refers to a tuple containing the listed elements</td></tr>
+</tbody></table>
+<blockquote>
+<p>[!NOTE]
+In the following algorithms, all scalar arithmetic is understood to be modulo the group order. For example, <em>a · b</em> implicitly means <em>a · b (mod ord)</em></p>
+</blockquote>
+<h3 id="Key_Material_and_Setup-1">Key Material and Setup</h3>
+<h4 id="Threshold_Info">Threshold Info</h4>
+<p>The Threshold Info is a data structure holding the public key material that a key generation protocol produces. It consists of the following elements:</p>
+<ul>
+<li>The threshold number <em>t</em> of participants required to issue a signature: an integer with <em>1 ≤ t ≤ n</em></li>
+<li>The threshold public key <em>thresh_pk</em>: a 33-byte array, compressed serialized point</li>
+<li>The list of participant public shares <em>pubshare<sub>1..n</sub></em>: <em>n</em> entries, each either a 33-byte array (a compressed serialized point) or absent, where <em>1 ≤ n ≤ 128</em></li>
+</ul>
+<p>We write "Let <em>(t, thresh_pk, pubshare<sub>1..n</sub>) = info</em>" to assign names to the elements of a Threshold Info.</p>
+<p>Entry <em>i</em> of the <em>pubshare<sub>1..n</sub></em> list belongs to the participant with identifier <em>i - 1</em>. An entry is absent if the party holding the threshold info does not know that participant's public share, and at least <em>t</em> entries must be present, both for <em>ValidateThresholdInfo</em> to run and for the coordinator to select a signer set.</p>
+<p>Algorithm <em>ValidateThresholdInfo(info)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The <em>info</em>: a <a href="https://bips.dev/445/#threshold-info">Threshold Info</a> data structure</li>
+</ul>
+</li>
+<li><em>(t, thresh_pk, pubshare<sub>1..n</sub>) = info</em></li>
+<li>Fail if not <em>1 ≤ t ≤ n</em></li>
+<li>Fail if not <em>n ≤ 128</em></li>
+<li>Fail if <em>cpoint(thresh_pk)</em> fails</li>
+<li>Let <em>id<sub>1..w</sub></em> be the identifiers of the participants whose public share is present, in ascending order</li>
+<li>For <em>j = 1 .. w</em>:
+<ul>
+<li>Let <em>P<sub>j</sub> = cpoint(pubshare<sub>id<sub>j</sub> + 1</sub>)</em>; fail if that fails</li>
+</ul>
+</li>
+<li>Fail if <em>w &lt; t</em></li>
+<li>For <em>j = t+1 .. w</em>:
+<ul>
+<li>Fail if <em>DerivePubshareAt(id<sub>1..t</sub>, P<sub>1..t</sub>, id<sub>j</sub>) ≠ P<sub>j</sub></em></li>
+</ul>
+</li>
+<li>Fail if <em>DeriveThreshPubkey(id<sub>1..t</sub>, P<sub>1..t</sub>) ≠ thresh_pk</em></li>
+<li>No return</li>
+</ul>
+<p>Internal Algorithm <em>DerivePubshareAt(id<sub>1..u</sub>, P<sub>1..u</sub>, x)</em><sup class="footnote-reference"><a href="#lagrange-shift">16</a></sup></p>
+<ul>
+<li><em>Q = inf_point</em></li>
+<li>For <em>i = 1..u</em>:
+<ul>
+<li>Let <em>num = Scalar(1)</em></li>
+<li>Let <em>deno = Scalar(1)</em></li>
+<li>For <em>k = 1..u</em>:
+<ul>
+<li>If <em>id<sub>k</sub> ≠ id<sub>i</sub></em>:
+<ul>
+<li>Let <em>num = num · Scalar(x - id<sub>k</sub>)  (mod ord)</em></li>
+<li>Let <em>deno = deno · Scalar(id<sub>i</sub> - id<sub>k</sub>)  (mod ord)</em></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><em>Q = Q + (num · deno<sup>-1</sup>) · P<sub>i</sub></em></li>
+</ul>
+</li>
+<li>Return <em>Q</em>, which may be the point at infinity</li>
+</ul>
+<p>Internal Algorithm <em>DeriveThreshPubkey(id<sub>1..u</sub>, P<sub>1..u</sub>)</em></p>
+<ul>
+<li>Let <em>Q = DerivePubshareAt(id<sub>1..u</sub>, P<sub>1..u</sub>, -1)</em></li>
+<li>Fail if <em>is_infinity(Q)</em></li>
+<li>Return <em>cbytes(Q)</em></li>
+</ul>
+<p>Internal Algorithm <em>DeriveInterpolatingValue(id<sub>1..u</sub>, id<sub>i</sub>):</em></p>
+<ul>
+<li>Fail if <em>id<sub>i</sub></em> not in <em>id<sub>1..u</sub></em></li>
+<li>Fail if <em>has_duplicates(id<sub>1..u</sub>)</em></li>
+<li>Let <em>num = Scalar(1)</em></li>
+<li>Let <em>deno = Scalar(1)</em></li>
+<li>For <em>k = 1..u</em>:
+<ul>
+<li>If <em>id<sub>k</sub> ≠ id<sub>i</sub></em>:
+<ul>
+<li>Let <em>num = num · Scalar(id<sub>k</sub> + 1)<sup class="footnote-reference"><a href="#lagrange-shift">16</a></sup>  (mod ord)</em></li>
+<li>Let <em>deno = deno · Scalar(id<sub>k</sub> - id<sub>i</sub>)  (mod ord)</em></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><em>λ = num · deno<sup>-1</sup>  (mod ord)</em></li>
+<li>Return <em>λ</em></li>
+</ul>
+<div class="footnote-definition" id="lagrange-shift"><sup class="footnote-definition-label">16</sup>
+<p>Participant identifiers are zero-indexed, but the secret sharing polynomial holds the threshold secret key at x-coordinate <em>0</em>, so the participant with identifier <em>id</em> is placed at x-coordinate <em>id + 1</em>. That shift is the <em>id<sub>k</sub> + 1</em> factor in <em>DeriveInterpolatingValue</em>. <em>DerivePubshareAt</em> works directly in identifier space instead, which leaves the standard Lagrange coefficient unchanged, because the shift cancels in both of its halves: <em>(x + 1) - (id<sub>k</sub> + 1) = x - id<sub>k</sub></em> in the numerator and <em>(id<sub>i</sub> + 1) - (id<sub>k</sub> + 1) = id<sub>i</sub> - id<sub>k</sub></em> in the denominator. The target coordinate is what does not cancel, so evaluating at the threshold secret key's x-coordinate <em>0</em> means passing <em>x = -1</em>. A trusted dealer following <a rel="noopener" target="_blank" href="https://www.rfc-editor.org/rfc/rfc9591.html">RFC 9591</a>, which numbers participants from <em>1</em>, gives its participant <em>i</em> the identifier <em>i - 1</em> here.</p>
+</div>
+<h3 id="Tweaking_the_Threshold_Public_Key-1">Tweaking the Threshold Public Key</h3>
+<h4 id="Tweak_Context">Tweak Context</h4>
+<p>The Tweak Context is a data structure consisting of the following elements:</p>
+<ul>
+<li>The point <em>Q</em> representing the potentially tweaked threshold public key: a <em>GE</em></li>
+<li>The value <em>gacc</em>: <em>Scalar(1)</em> or <em>Scalar(-1)</em></li>
+<li>The accumulated tweak <em>tacc</em>: a <em>Scalar</em></li>
+</ul>
+<p>We write "Let <em>(Q, gacc, tacc) = tweak_ctx</em>" to assign names to the elements of a Tweak Context.</p>
+<blockquote>
+<p>[!TIP]
+The Tweak Context is identical to the <em>KeyAgg Context</em> defined in <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki">BIP327</a>. Implementations with existing BIP327 code can reuse it to implement this data structure and its algorithms.</p>
+</blockquote>
+<p>Algorithm <em>TweakCtxInit(thresh_pk):</em></p>
+<ul>
+<li>Input:
+<ul>
+<li>The threshold public key <em>thresh_pk</em>: a 33-byte array, compressed serialized point</li>
+</ul>
+</li>
+<li>Let <em>Q = cpoint(thresh_pk)</em>; fail if that fails</li>
+<li>Let <em>gacc = Scalar(1)</em></li>
+<li>Let <em>tacc = Scalar(0)</em></li>
+<li>Return <em>tweak_ctx = (Q, gacc, tacc)</em></li>
+</ul>
+<p>Algorithm <em>GetXonlyPubkey(tweak_ctx)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The <em>tweak_ctx</em>: a <a href="https://bips.dev/445/#tweak-context">Tweak Context</a> data structure</li>
+</ul>
+</li>
+<li>Let <em>(Q, _, _) = tweak_ctx</em></li>
+<li>Return <em>xbytes(Q)</em></li>
+</ul>
+<p>Algorithm <em>GetPlainPubkey(tweak_ctx)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The <em>tweak_ctx</em>: a <a href="https://bips.dev/445/#tweak-context">Tweak Context</a> data structure</li>
+</ul>
+</li>
+<li>Let <em>(Q, _, _) = tweak_ctx</em></li>
+<li>Return <em>cbytes(Q)</em></li>
+</ul>
+<h4 id="Applying_Tweaks">Applying Tweaks</h4>
+<p>Algorithm <em>ApplyTweak(tweak_ctx, tweak, is_xonly_t)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The <em>tweak_ctx</em>: a <a href="https://bips.dev/445/#tweak-context">Tweak Context</a> data structure</li>
+<li>The <em>tweak</em>: a 32-byte array, serialized scalar</li>
+<li>The tweak mode <em>is_xonly_t</em>: a boolean</li>
+</ul>
+</li>
+<li>Let <em>(Q, gacc, tacc) = tweak_ctx</em></li>
+<li>If <em>is_xonly_t</em> and not <em>has_even_y(Q)</em>:
+<ul>
+<li>Let <em>g = Scalar(-1)</em></li>
+</ul>
+</li>
+<li>Else:
+<ul>
+<li>Let <em>g = Scalar(1)</em></li>
+</ul>
+</li>
+<li>Let <em>t = scalar_from_bytes_checked(tweak)</em>; fail if that fails</li>
+<li>Let <em>Q' = g · Q + t · G</em>
+<ul>
+<li>Fail if <em>is_infinity(Q')</em></li>
+</ul>
+</li>
+<li>Let <em>gacc' = g · gacc  (mod ord)</em></li>
+<li>Let <em>tacc' = t + g · tacc  (mod ord)</em></li>
+<li>Return <em>tweak_ctx' = (Q', gacc', tacc')</em></li>
+</ul>
+<h3 id="Nonce_Generation-1">Nonce Generation</h3>
+<p>Algorithm <em>NonceGen(secshare, signer_id, pubshare, thresh_pk_xonly, m, extra_in)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The participant secret share <em>secshare</em>: a 32-byte array, serialized scalar (optional argument)</li>
+<li>The participant identifier <em>signer_id</em>: an integer with <em>0 ≤ signer_id ≤ n-1</em> (optional argument)</li>
+<li>The participant public share <em>pubshare</em>: a 33-byte array, compressed serialized point (optional argument)</li>
+<li>The x-only threshold public key <em>thresh_pk_xonly</em>: a 32-byte array, x-only serialized point (optional argument). If tweaks are to be applied during signing, this is ideally the x-only public key that results from applying all of them, i.e., the output of <em>GetXonlyPubkey(tweak_ctx)</em>. If no tweaks are to be applied, or if it is not yet determined at nonce generation time whether or which tweaks will be applied, this may also be the last 32 bytes of the threshold public key <em>thresh_pk</em>.</li>
+<li>The message <em>m</em>: a byte array (optional argument)<sup class="footnote-reference"><a href="#max-msg-len">17</a></sup></li>
+<li>The auxiliary input <em>extra_in</em>: a byte array with <em>0 ≤ len(extra_in) ≤ 2<sup>32</sup>-1</em> (optional argument)</li>
+</ul>
+</li>
+<li>Let <em>rand = random_bytes(32)</em></li>
+<li>If the optional argument <em>secshare</em> is present:
+<ul>
+<li>Let <em>rand' = xor_bytes(secshare, hash<sub>BIP0445/aux</sub>(rand))</em><sup class="footnote-reference"><a href="#sk-xor-rand">18</a></sup></li>
+</ul>
+</li>
+<li>Else:
+<ul>
+<li>Let <em>rand' = rand</em></li>
+</ul>
+</li>
+<li>If the optional argument <em>signer_id</em> is not present:
+<ul>
+<li>Let <em>signer_id' = empty_bytestring</em></li>
+</ul>
+</li>
+<li>Else:
+<ul>
+<li>Let <em>signer_id' = bytes(4, signer_id)</em></li>
+</ul>
+</li>
+<li>If the optional argument <em>pubshare</em> is not present:
+<ul>
+<li>Let <em>pubshare = empty_bytestring</em></li>
+</ul>
+</li>
+<li>If the optional argument <em>thresh_pk_xonly</em> is not present:
+<ul>
+<li>Let <em>thresh_pk_xonly = empty_bytestring</em></li>
+</ul>
+</li>
+<li>If the optional argument <em>m</em> is not present:
+<ul>
+<li>Let <em>m_prefixed = bytes(1, 0)</em></li>
+</ul>
+</li>
+<li>Else:
+<ul>
+<li>Let <em>m_prefixed = bytes(1, 1) || bytes(8, len(m)) || m</em></li>
+</ul>
+</li>
+<li>If the optional argument <em>extra_in</em> is not present:
+<ul>
+<li>Let <em>extra_in = empty_bytestring</em></li>
+</ul>
+</li>
+<li>Let <em>k<sub>i</sub> = scalar_from_bytes_wrapping(hash<sub>BIP0445/nonce</sub>(rand' || bytes(1, len(signer_id')) || signer_id' || bytes(1, len(pubshare)) || pubshare || bytes(1, len(thresh_pk_xonly)) || thresh_pk_xonly || m_prefixed || bytes(4, len(extra_in)) || extra_in || bytes(1, i - 1)))</em> for <em>i = 1,2</em></li>
+<li>Fail if <em>k<sub>1</sub> = Scalar(0)</em> or <em>k<sub>2</sub> = Scalar(0)</em><sup class="footnote-reference"><a href="#negligible-zero-scalar">19</a></sup></li>
+<li>Let <em>R<sub>*,1</sub> = k<sub>1</sub> · G</em>, <em>R<sub>*,2</sub> = k<sub>2</sub> · G</em></li>
+<li>Let <em>pubnonce = cbytes(R<sub>*,1</sub>) || cbytes(R<sub>*,2</sub>)</em></li>
+<li>Let <em>secnonce = scalar_to_bytes(k<sub>1</sub>) || scalar_to_bytes(k<sub>2</sub>)</em><sup class="footnote-reference"><a href="#secnonce-ser">20</a></sup><sup class="footnote-reference"><a href="#secnonce-vs-bip327">14</a></sup></li>
+<li>Return <em>(secnonce, pubnonce)</em></li>
+</ul>
+<div class="footnote-definition" id="sk-xor-rand"><sup class="footnote-definition-label">18</sup>
+<p>The random data is hashed (with a unique tag) as a precaution against situations where the randomness may be correlated with the secret share itself. It is xored with the secret share (rather than combined with it in a hash) to reduce the number of operations exposed to the actual secret share.</p>
+</div>
+<div class="footnote-definition" id="secnonce-ser"><sup class="footnote-definition-label">20</sup>
+<p>The algorithms as specified here assume that the <em>secnonce</em> is stored as a 64-byte array using the serialization <em>secnonce = scalar_to_bytes(k<sub>1</sub>) || scalar_to_bytes(k<sub>2</sub>)</em>. The same format is used in the reference implementation and in the test vectors. However, since the <em>secnonce</em> is (obviously) not meant to be sent over the wire, compatibility between implementations is not a concern, and this method of storing the <em>secnonce</em> is merely a suggestion. The <em>secnonce</em> is effectively a local data structure of the signer which comprises the value pair <em>(k<sub>1</sub>, k<sub>2</sub>)</em>, and implementations may choose any suitable method to carry it from <em>NonceGen</em> (first communication round) to <em>Sign</em> (second communication round). In particular, implementations may choose to hide the <em>secnonce</em> in internal state without exposing it in an API explicitly, e.g., in an effort to prevent callers from reusing a <em>secnonce</em> accidentally.</p>
+</div>
+<div class="footnote-definition" id="secnonce-vs-bip327"><sup class="footnote-definition-label">14</sup>
+<p><a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0327.mediawiki">BIP327</a> appends the serialized individual public key to the <em>secnonce</em> (resulting in a 97-byte <em>secnonce</em>) to avoid a vulnerability that may arise when MuSig2 signers tweak their individual key pair before key aggregation. In FROST, the threshold public key is fixed at key generation and tweaking a participant's public share is not supported (see <sup class="footnote-reference"><a href="#no-pubshare-tweaking">13</a></sup>). Thus, this vulnerability does not apply to FROST, and appending the public share to the <em>secnonce</em> is not necessary.</p>
+</div>
+<div class="footnote-definition" id="max-msg-len"><sup class="footnote-definition-label">17</sup>
+<p>In theory, the allowed message size is restricted because SHA256 accepts byte strings only up to size of 2<sup>61</sup>-1 bytes (and because of the 8-byte length encoding).</p>
+</div>
+<div class="footnote-definition" id="negligible-zero-scalar"><sup class="footnote-definition-label">19</sup>
+<p>These are unreachable errors, included for completeness: such a value equals <em>Scalar(0)</em> only with negligible probability. The reference implementation checks the condition with an assertion.</p>
+</div>
+<h3 id="Nonce_Aggregation">Nonce Aggregation</h3>
+<p>Algorithm <em>NonceAgg(pubnonce<sub>1..u</sub>)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The number <em>u</em> of public nonces: an integer with <em>1 ≤ u ≤ n</em></li>
+<li>The list of public nonces <em>pubnonce<sub>1..u</sub></em>: <em>u</em> 66-byte arrays</li>
+</ul>
+</li>
+<li>For <em>j = 1 .. 2</em>:
+<ul>
+<li>For <em>i = 1 .. u</em>:
+<ul>
+<li>Let <em>R<sub>i,j</sub> = cpoint(pubnonce<sub>i</sub>[(j-1)*33:j*33])</em>; fail if that fails and blame the signer at index <em>i</em> for invalid <em>pubnonce</em></li>
+</ul>
+</li>
+<li>Let <em>R<sub>j</sub> = R<sub>1,j</sub> + R<sub>2,j</sub> + ... + R<sub>u,j</sub></em></li>
+</ul>
+</li>
+<li>Return <em>aggnonce = cbytes_ext(R<sub>1</sub>) || cbytes_ext(R<sub>2</sub>)</em></li>
+</ul>
+<h3 id="Session_Context">Session Context</h3>
+<p>The Session Context is a data structure consisting of the following elements:</p>
+<ul>
+<li>The total number <em>n</em> of participants involved in key generation: an integer with <em>1 ≤ n ≤ 128</em><sup class="footnote-reference"><a href="#t-edge-cases">1</a></sup></li>
+<li>The threshold number <em>t</em> of participants required to issue a signature: an integer with <em>1 ≤ t ≤ n</em></li>
+<li>The number <em>u</em> of signers: an integer with <em>t ≤ u ≤ n</em></li>
+<li>The list of participant identifiers <em>id<sub>1..u</sub></em>: <em>u</em> distinct integers, each with <em>0 ≤ id<sub>i</sub> ≤ n - 1</em></li>
+<li>The list of participant public shares <em>pubshare<sub>1..u</sub></em>: either <em>u</em> 33-byte arrays, each a compressed serialized point, where <em>pubshare<sub>i</sub></em> belongs to the participant with identifier <em>id<sub>i</sub></em>, or the whole list is absent</li>
+<li>The threshold public key <em>thresh_pk</em>: a 33-byte array, compressed serialized point</li>
+<li>The aggregate public nonce <em>aggnonce</em>: a 66-byte array, output of <em>NonceAgg</em></li>
+<li>The number <em>v</em> of tweaks with <em>0 ≤ v &lt; 2<sup>32</sup></em></li>
+<li>The list of tweaks <em>tweak<sub>1..v</sub></em>: <em>v</em> 32-byte arrays, each a serialized scalar</li>
+<li>The list of tweak modes <em>is_xonly_t<sub>1..v</sub></em> : <em>v</em> booleans</li>
+<li>The message <em>m</em>: a byte array<sup class="footnote-reference"><a href="#max-msg-len">17</a></sup></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+The signers form a set, not a sequence. Listing them in a different order, with each <em>pubshare<sub>i</sub></em> kept alongside its <em>id<sub>i</sub></em>, leaves the output of every algorithm in this document unchanged.</p>
+</blockquote>
+<!-- -->
+<blockquote>
+<p>[!NOTE]
+The signing protocol does not require the public shares to create a signature. When they are absent:</p>
+<ul>
+<li><em>PartialSigVerify</em> cannot run, so malicious signers cannot be identified.</li>
+<li>The session cannot check its key material against <em>thresh_pk</em>.</li>
+<li><em>Sign</em> cannot check the signer's own <em>secshare</em> against their public share.</li>
+</ul>
+</blockquote>
+<p>We write "Let <em>(n, t, u, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk, aggnonce, v, tweak<sub>1..v</sub>, is_xonly_t<sub>1..v</sub>, m) = session_ctx</em>" to assign names to the elements of a Session Context.</p>
+<p>Algorithm <em>GetSessionValues(session_ctx)</em>:</p>
+<ul>
+<li>Let <em>(n, t, u, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk, aggnonce, v, tweak<sub>1..v</sub>, is_xonly_t<sub>1..v</sub>, m) = session_ctx</em></li>
+<li>Run <em>ValidateSessionParams(n, t, u, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk)</em>; fail if that fails</li>
+<li>Let <em>tweak_ctx<sub>0</sub> = TweakCtxInit(thresh_pk)</em>; fail if that fails</li>
+<li>For <em>i = 1 .. v</em>:
+<ul>
+<li>Let <em>tweak_ctx<sub>i</sub> = ApplyTweak(tweak_ctx<sub>i-1</sub>, tweak<sub>i</sub>, is_xonly_t<sub>i</sub>)</em>; fail if that fails</li>
+</ul>
+</li>
+<li>Let <em>(Q, gacc, tacc) = tweak_ctx<sub>v</sub></em></li>
+<li>Let <em>g = Scalar(1)</em> if <em>has_even_y(Q)</em>, otherwise let <em>g = Scalar(-1)</em></li>
+<li>Let <em>share_negated = 0</em> if <em>g · gacc = Scalar(1)</em>, otherwise let <em>share_negated = 1</em></li>
+<li>Let <em>ser_ids = SerializeIds(id<sub>1..u</sub>)</em></li>
+<li>Let <em>b = scalar_from_bytes_wrapping(hash<sub>BIP0445/noncecoef</sub>(bytes(4, u) || ser_ids || aggnonce || xbytes(Q) || bytes(1, share_negated) || m))</em></li>
+<li>Fail if <em>b = Scalar(0)</em><sup class="footnote-reference"><a href="#negligible-zero-scalar">19</a></sup></li>
+<li>Let <em>R<sub>1</sub> = cpoint_ext(aggnonce[0:33]), R<sub>2</sub> = cpoint_ext(aggnonce[33:66])</em>; fail if that fails and blame the coordinator for invalid <em>aggnonce</em></li>
+<li>Let <em>R' = R<sub>1</sub> + b · R<sub>2</sub></em></li>
+<li>If <em>is_infinity(R'):</em>
+<ul>
+<li>Let final nonce <em>R = G</em> (<a href="https://bips.dev/445/#dealing-with-infinity-in-nonce-aggregation">see Dealing with Infinity in Nonce Aggregation</a>)</li>
+</ul>
+</li>
+<li>Else:
+<ul>
+<li>Let final nonce <em>R = R'</em></li>
+</ul>
+</li>
+<li>Let <em>e = scalar_from_bytes_wrapping(hash<sub>BIP0340/challenge</sub>(xbytes(R) || xbytes(Q) || m))</em></li>
+<li>Fail if <em>e = Scalar(0)</em><sup class="footnote-reference"><a href="#negligible-zero-scalar">19</a></sup></li>
+<li>Return <em>(Q, gacc, tacc, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, b, R, e)</em></li>
+</ul>
+<p>Internal Algorithm <em>ValidateSessionParams(n, t, u, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk)</em>:</p>
+<ul>
+<li>Fail if not <em>1 ≤ t ≤ n</em></li>
+<li>Fail if not <em>n ≤ 128</em></li>
+<li>Fail if not <em>t ≤ u ≤ n</em></li>
+<li>For <em>i = 1 .. u</em>:
+<ul>
+<li>Fail if not <em>0 ≤ id<sub>i</sub> ≤ n - 1</em></li>
+<li>If <em>pubshare<sub>1..u</sub></em> is present:
+<ul>
+<li>Let <em>P<sub>i</sub> = cpoint(pubshare<sub>i</sub>)</em>; fail if that fails</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Fail if <em>has_duplicates(id<sub>1..u</sub>)</em></li>
+<li>If <em>pubshare<sub>1..u</sub></em> is present:
+<ul>
+<li>Fail if <em>DeriveThreshPubkey(id<sub>1..u</sub>, P<sub>1..u</sub>) ≠ thresh_pk</em></li>
+</ul>
+</li>
+</ul>
+<p>Internal Algorithm <em>SerializeIds(id<sub>1..u</sub>)</em>:<sup class="footnote-reference"><a href="#canonical-ids">21</a></sup></p>
+<ul>
+<li>Let <em>sorted_id<sub>1..u</sub> = sorted(id<sub>1..u</sub>)</em></li>
+<li><em>res = empty_bytestring</em></li>
+<li>For <em>i = 1..u</em>:
+<ul>
+<li><em>res = res || bytes(4, sorted_id<sub>i</sub>)</em></li>
+</ul>
+</li>
+<li>Return <em>res</em></li>
+</ul>
+<div class="footnote-definition" id="canonical-ids"><sup class="footnote-definition-label">21</sup>
+<p>Sorting makes <em>b</em> commit to the signer <em>set</em>, not the order the identifiers happen to arrive in.</p>
+</div>
+<h3 id="Signing">Signing</h3>
+<p>Algorithm <em>Sign(secnonce, secshare, signer_id, session_ctx)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The secret nonce <em>secnonce</em> that has never been used as input to <em>Sign</em> before: a 64-byte array<sup class="footnote-reference"><a href="#secnonce-ser">20</a></sup></li>
+<li>The participant secret share <em>secshare</em>: a 32-byte array, serialized scalar</li>
+<li>The participant identifier <em>signer_id</em>: an integer with <em>0 ≤ signer_id ≤ n-1</em></li>
+<li>The <em>session_ctx</em>: a <a href="https://bips.dev/445/#session-context">Session Context</a> data structure</li>
+</ul>
+</li>
+<li>Let <em>(Q, gacc, _, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, b, R, e) = GetSessionValues(session_ctx)</em>; fail if that fails</li>
+<li>Let <em>k<sub>1</sub>' = scalar_from_bytes_nonzero_checked(secnonce[0:32])</em>; fail if that fails</li>
+<li>Let <em>k<sub>2</sub>' = scalar_from_bytes_nonzero_checked(secnonce[32:64])</em>; fail if that fails</li>
+<li>Let <em>k<sub>1</sub> = k<sub>1</sub>', k<sub>2</sub> = k<sub>2</sub>'</em> if <em>has_even_y(R)</em>, otherwise let <em>k<sub>1</sub> = -k<sub>1</sub>', k<sub>2</sub> = -k<sub>2</sub>'</em></li>
+<li>Let <em>d' = scalar_from_bytes_nonzero_checked(secshare)</em>; fail if that fails</li>
+<li>Let <em>pubshare = cbytes(d' · G)</em></li>
+<li>Fail if <em>signer_id</em> not in <em>id<sub>1..u</sub></em></li>
+<li>If <em>pubshare<sub>1..u</sub></em> is present:
+<ul>
+<li>Let <em>j</em> be the index with <em>id<sub>j</sub> = signer_id</em></li>
+<li>Fail if <em>pubshare ≠ pubshare<sub>j</sub></em></li>
+</ul>
+</li>
+<li>Let <em>λ = DeriveInterpolatingValue(id<sub>1..u</sub>, signer_id)</em>; fail if that fails</li>
+<li>Let <em>g = Scalar(1)</em> if <em>has_even_y(Q)</em>, otherwise let <em>g = Scalar(-1)</em></li>
+<li>Let <em>d = g · gacc · d'  (mod ord)</em> (See <a href="https://bips.dev/445/#negation-of-the-secret-share-when-signing">Negation of the Secret Share when Signing</a>)</li>
+<li>Let <em>s = k<sub>1</sub> + b · k<sub>2</sub> + e · λ · d  (mod ord)</em></li>
+<li>Let <em>psig = scalar_to_bytes(s)</em></li>
+<li>Let <em>pubnonce = cbytes(k<sub>1</sub>' · G) || cbytes(k<sub>2</sub>' · G)</em></li>
+<li>If <em>PartialSigVerifyInternal(psig, signer_id, pubnonce, pubshare, session_ctx)</em> (see below) returns failure, fail<sup class="footnote-reference"><a href="#why-verify-partialsig">22</a></sup></li>
+<li>Return partial signature <em>psig</em></li>
+</ul>
+<div class="footnote-definition" id="why-verify-partialsig"><sup class="footnote-definition-label">22</sup>
+<p>Verifying the signature before leaving the signer prevents random or adversarially provoked computation errors. This prevents publishing invalid signatures which may leak information about the secret share. It is recommended but can be omitted if the computation cost is prohibitive.</p>
+</div>
+<h3 id="Partial_Signature_Verification">Partial Signature Verification</h3>
+<p>Algorithm <em>PartialSigVerify(psig, pubnonce<sub>1..u</sub>, n, t, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk, tweak<sub>1..v</sub>, is_xonly_t<sub>1..v</sub>, m, i)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The partial signature <em>psig</em>: a 32-byte array, serialized scalar</li>
+<li>The list of public nonces <em>pubnonce<sub>1..u</sub></em>: <em>u</em> 66-byte arrays</li>
+<li>The total number <em>n</em> of participants involved in key generation: an integer with <em>1 ≤ n ≤ 128</em></li>
+<li>The threshold number <em>t</em> of participants required to issue a signature: an integer with <em>1 ≤ t ≤ n</em></li>
+<li>The list of participant identifiers <em>id<sub>1..u</sub></em>: <em>u</em> distinct integers with <em>t ≤ u ≤ n</em>, each with <em>0 ≤ id<sub>i</sub> ≤ n - 1</em></li>
+<li>The list of participant public shares <em>pubshare<sub>1..u</sub></em>: <em>u</em> 33-byte arrays, each a compressed serialized point</li>
+<li>The threshold public key <em>thresh_pk</em>: a 33-byte array, compressed serialized point</li>
+<li>The number <em>v</em> of tweaks with <em>0 ≤ v &lt; 2<sup>32</sup></em></li>
+<li>The list of tweaks <em>tweak<sub>1..v</sub></em>: <em>v</em> 32-byte arrays, each a serialized scalar</li>
+<li>The list of tweak modes <em>is_xonly_t<sub>1..v</sub></em> : <em>v</em> booleans</li>
+<li>The message <em>m</em>: a byte array<sup class="footnote-reference"><a href="#max-msg-len">17</a></sup></li>
+<li>The index <em>i</em> of the signer in the list of public nonces where <em>1 ≤ i ≤ u</em></li>
+</ul>
+</li>
+<li>Run <em>ValidateSessionParams(n, t, u, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk)</em>; fail if that fails</li>
+<li>Let <em>aggnonce = NonceAgg(pubnonce<sub>1..u</sub>)</em>; fail if that fails</li>
+<li>Let <em>session_ctx = (n, t, u, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk, aggnonce, v, tweak<sub>1..v</sub>, is_xonly_t<sub>1..v</sub>, m)</em></li>
+<li>Run <em>PartialSigVerifyInternal(psig, id<sub>i</sub>, pubnonce<sub>i</sub>, pubshare<sub>i</sub>, session_ctx)</em></li>
+<li>Return success iff no failure occurred before reaching this point.</li>
+</ul>
+<p>Internal Algorithm <em>PartialSigVerifyInternal(psig, signer_id, pubnonce, pubshare, session_ctx)</em>:</p>
+<ul>
+<li>Let <em>(Q, gacc, _, id<sub>1..u</sub>, _, b, R, e) = GetSessionValues(session_ctx)</em>; fail if that fails</li>
+<li>Let <em>s = scalar_from_bytes_checked(psig)</em>; fail if that fails</li>
+<li>Let <em>R<sub>*,1</sub> = cpoint(pubnonce[0:33]), R<sub>*,2</sub> = cpoint(pubnonce[33:66])</em>; fail if either fails</li>
+<li>Let <em>Re<sub>*</sub>' = R<sub>*,1</sub> + b · R<sub>*,2</sub></em></li>
+<li>Let effective nonce <em>Re<sub>*</sub> = Re<sub>*</sub>'</em> if <em>has_even_y(R)</em>, otherwise let <em>Re<sub>*</sub> = -Re<sub>*</sub>'</em></li>
+<li>Let <em>P = cpoint(pubshare)</em>; fail if that fails</li>
+<li>Let <em>λ = DeriveInterpolatingValue(id<sub>1..u</sub>, signer_id)</em></li>
+<li>Let <em>g = Scalar(1)</em> if <em>has_even_y(Q)</em>, otherwise let <em>g = Scalar(-1)</em></li>
+<li>Let <em>g' = g · gacc  (mod ord)</em> (See <a href="https://bips.dev/445/#negation-of-the-pubshare-when-partially-verifying">Negation of the Pubshare when Partially Verifying</a>)</li>
+<li>Fail if <em>s · G ≠ Re<sub>*</sub> + e · λ · g' · P</em></li>
+<li>Return success iff no failure occurred before reaching this point.</li>
+</ul>
+<h3 id="Partial_Signature_Aggregation">Partial Signature Aggregation</h3>
+<p>Algorithm <em>PartialSigAgg(psig<sub>1..u</sub>, session_ctx)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The number <em>u</em> of signers with <em>t ≤ u ≤ n</em></li>
+<li>The list of partial signatures <em>psig<sub>1..u</sub></em>: <em>u</em> 32-byte arrays, each an output of <em>Sign</em></li>
+<li>The <em>session_ctx</em>: a <a href="https://bips.dev/445/#session-context">Session Context</a> data structure</li>
+</ul>
+</li>
+<li>Let <em>(Q, _, tacc, _, _, _, R, e) = GetSessionValues(session_ctx)</em>; fail if that fails</li>
+<li>For <em>i = 1 .. u</em>:
+<ul>
+<li>Let <em>s<sub>i</sub> = scalar_from_bytes_checked(psig<sub>i</sub>)</em>; fail if that fails and blame the signer at index <em>i</em> for invalid <em>psig</em></li>
+</ul>
+</li>
+<li>Let <em>g = Scalar(1)</em> if <em>has_even_y(Q)</em>, otherwise let <em>g = Scalar(-1)</em></li>
+<li>Let <em>s = s<sub>1</sub> + ... + s<sub>u</sub> + e · g · tacc  (mod ord)</em></li>
+<li>Return <em>sig = xbytes(R) || scalar_to_bytes(s)</em></li>
+</ul>
+<h3 id="Test_Vectors_&amp;_Reference_Code">Test Vectors &amp; Reference Code</h3>
+<p>We provide a naive, highly inefficient, and non-constant time <a href="https://bips.dev/445/./bip-0445/python/frost_ref/">pure Python 3 reference implementation of the algorithms in this document</a>.</p>
+<p>Standalone JSON test vectors are also available in the <a href="https://bips.dev/445/./bip-0445/python/vectors/">same directory</a>, to facilitate porting the test vectors into other implementations.</p>
+<blockquote>
+<p>[!CAUTION]
+The reference implementation is for demonstration purposes only and not to be used in production environments.</p>
+</blockquote>
+<h2 id="Remarks_on_Security_and_Correctness">Remarks on Security and Correctness</h2>
+<h3 id="Modifications_to_Nonce_Generation">Modifications to Nonce Generation</h3>
+<p>Implementers must avoid modifying the <em>NonceGen</em> algorithm without being fully aware of the implications.
+We provide two modifications to <em>NonceGen</em> that are secure when applied correctly and may be useful in special circumstances, summarized in the following table.</p>
+<table><thead><tr><th></th><th>needs secure randomness</th><th>needs secure counter</th><th>needs to keep state securely</th><th>needs aggregate nonce of all other signers, unless <em>u = 1</em> (only possible for one signer)</th></tr></thead><tbody>
+<tr><td><strong>NonceGen</strong></td><td>✓</td><td></td><td>✓</td><td></td></tr>
+<tr><td><strong>CounterNonceGen</strong></td><td></td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td><strong>DeterministicSign</strong></td><td></td><td></td><td></td><td>✓</td></tr>
+</tbody></table>
+<p>First, on systems where obtaining uniformly random values is much harder than maintaining a global atomic counter, it can be beneficial to modify <em>NonceGen</em>.
+The resulting algorithm <em>CounterNonceGen</em> does not draw <em>rand</em> uniformly at random but instead sets <em>rand</em> to the value of an atomic counter that is incremented whenever it is read.
+With this modification, the secret share <em>secshare</em> and the participant identifier <em>signer_id</em> of the signer generating the nonce are <strong>not</strong> optional arguments and must be provided to <em>NonceGen</em>.<sup class="footnote-reference"><a href="#counter-signer-id">23</a></sup>
+The security of the resulting scheme then depends on the requirement that reading the counter must never yield the same counter value in two <em>NonceGen</em> invocations with the same <em>secshare</em> and <em>signer_id</em>.</p>
+<div class="footnote-definition" id="counter-signer-id"><sup class="footnote-definition-label">23</sup>
+<p>In a <em>1-of-n</em> setup, every participant holds the same <em>secret share</em>, so <em>signer_id</em> is the only mandatory input that tells their nonces apart. Without it, two participants that read the same counter value would generate the same nonce and could leak the <em>threshold secret key</em>.</p>
+</div>
+<p>Second, if there is a unique signer who generates their nonce last (i.e., after receiving the aggregate nonce from all other signers), it is possible to modify nonce generation for this single signer to not require high-quality randomness.
+Such a nonce generation algorithm <em>DeterministicSign</em> is specified below.
+It has two optional arguments: <em>aux_rand</em>, which can be omitted if randomness is entirely unavailable, and <em>aggothernonce</em>, which is omitted if and only if the signer is the sole signer (<em>u = 1</em>), since there are no other signers' nonces to aggregate.
+Otherwise, <em>aggothernonce</em> should be set to the output of <em>NonceAgg</em> run on the <em>pubnonce</em> value of <strong>all</strong> other signers (but can be provided by an untrusted party).
+Hence, using <em>DeterministicSign</em> is only possible for the last signer to generate a nonce, or for a sole signer (<em>u = 1</em>), and it makes the signer stateless, similar to the stateless signer described in the <a href="https://bips.dev/445/#nonce-generation">Nonce Generation</a> section.
+In FROST, the deterministic nonce must also bind to the signer set <em>id<sub>1..u</sub></em>; otherwise a malicious coordinator can recover the victim's secret share via replayed sessions with varying signer sets.<sup class="footnote-reference"><a href="#det-signer-set">11</a></sup></p>
+<h4 id="Deterministic_and_Stateless_Signing_for_a_Single_Signer">Deterministic and Stateless Signing for a Single Signer</h4>
+<p>Algorithm <em>DeterministicSign(secshare, signer_id, aggothernonce, n, t, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk, tweak<sub>1..v</sub>, is_xonly_t<sub>1..v</sub>, m, aux_rand)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li>The participant secret share <em>secshare</em>: a 32-byte array, serialized scalar</li>
+<li>The participant identifier <em>signer_id</em>: an integer with <em>0 ≤ signer_id ≤ n-1</em></li>
+<li>The aggregate public nonce <em>aggothernonce</em> (see <a href="https://bips.dev/445/#modifications-to-nonce-generation">above</a>): a 66-byte array, output of <em>NonceAgg</em>, present if and only if <em>u &gt; 1</em> (optional argument)<sup class="footnote-reference"><a href="#det-threshold-one">24</a></sup></li>
+<li>The total number <em>n</em> of participants involved in key generation: an integer with <em>1 ≤ n ≤ 128</em></li>
+<li>The threshold number <em>t</em> of participants required to issue a signature: an integer with <em>1 ≤ t ≤ n</em></li>
+<li>The list of participant identifiers <em>id<sub>1..u</sub></em>: <em>u</em> distinct integers with <em>t ≤ u ≤ n</em>, each with <em>0 ≤ id<sub>i</sub> ≤ n - 1</em></li>
+<li>The list of participant public shares <em>pubshare<sub>1..u</sub></em>: <em>u</em> 33-byte arrays, each a compressed serialized point, or the whole list is absent</li>
+<li>The threshold public key <em>thresh_pk</em>: a 33-byte array, compressed serialized point</li>
+<li>The number <em>v</em> of tweaks with <em>0 ≤ v &lt; 2<sup>32</sup></em></li>
+<li>The list of tweaks <em>tweak<sub>1..v</sub></em>: <em>v</em> 32-byte arrays, each a serialized scalar</li>
+<li>The list of tweak modes <em>is_xonly_t<sub>1..v</sub></em>: <em>v</em> booleans</li>
+<li>The message <em>m</em>: a byte array<sup class="footnote-reference"><a href="#max-msg-len">17</a></sup></li>
+<li>The auxiliary randomness <em>aux_rand</em>: a 32-byte array (optional argument)</li>
+</ul>
+</li>
+<li>Run <em>ValidateSessionParams(n, t, u, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk)</em>; fail if that fails</li>
+<li>Fail if <em>u = 1</em> and <em>aggothernonce</em> is present, or if <em>u &gt; 1</em> and <em>aggothernonce</em> is absent</li>
+<li>Let <em>tweak_ctx<sub>0</sub> = TweakCtxInit(thresh_pk)</em>; fail if that fails</li>
+<li>For <em>i = 1 .. v</em>:
+<ul>
+<li>Let <em>tweak_ctx<sub>i</sub> = ApplyTweak(tweak_ctx<sub>i-1</sub>, tweak<sub>i</sub>, is_xonly_t<sub>i</sub>)</em>; fail if that fails</li>
+</ul>
+</li>
+<li>Let <em>(Q, gacc, _) = tweak_ctx<sub>v</sub></em></li>
+<li>Let <em>tweaked_thresh_pk_xonly = GetXonlyPubkey(tweak_ctx<sub>v</sub>)</em></li>
+<li>Let <em>d' = scalar_from_bytes_nonzero_checked(secshare)</em>; fail if that fails</li>
+<li>Let <em>g = Scalar(1)</em> if <em>has_even_y(Q)</em>, otherwise let <em>g = Scalar(-1)</em></li>
+<li>Let <em>d = g · gacc · d'  (mod ord)</em><sup class="footnote-reference"><a href="#det-negated-share">25</a></sup></li>
+<li>If the optional argument <em>aux_rand</em> is present:
+<ul>
+<li>Let <em>masked_secshare = xor_bytes(scalar_to_bytes(d), hash<sub>BIP0445/aux</sub>(aux_rand))</em></li>
+</ul>
+</li>
+<li>Else:
+<ul>
+<li>Let <em>masked_secshare = scalar_to_bytes(d)</em></li>
+</ul>
+</li>
+<li>If the optional argument <em>aggothernonce</em> is present:
+<ul>
+<li>Let <em>aggothernonce' = aggothernonce</em></li>
+</ul>
+</li>
+<li>Else:
+<ul>
+<li>Let <em>aggothernonce' = empty_bytestring</em></li>
+</ul>
+</li>
+<li>Let <em>k<sub>i</sub> = scalar_from_bytes_wrapping(hash<sub>BIP0445/deterministic/nonce</sub>(masked_secshare || bytes(4, signer_id) || bytes(4, u) || SerializeIds(id<sub>1..u</sub>) || bytes(1, len(aggothernonce')) || aggothernonce' || tweaked_thresh_pk_xonly || bytes(8, len(m)) || m || bytes(1, i - 1)))</em> for <em>i = 1,2</em></li>
+<li>Fail if <em>k<sub>1</sub> = Scalar(0)</em> or <em>k<sub>2</sub> = Scalar(0)</em><sup class="footnote-reference"><a href="#negligible-zero-scalar">19</a></sup></li>
+<li>Let <em>R<sub>*,1</sub> = k<sub>1</sub> · G, R<sub>*,2</sub> = k<sub>2</sub> · G</em></li>
+<li>Let <em>pubnonce = cbytes(R<sub>*,1</sub>) || cbytes(R<sub>*,2</sub>)</em></li>
+<li>Let <em>secnonce = scalar_to_bytes(k<sub>1</sub>) || scalar_to_bytes(k<sub>2</sub>)</em></li>
+<li>If the optional argument <em>aggothernonce</em> is present:
+<ul>
+<li>Let <em>R<sub>1</sub> = R<sub>*,1</sub> + cpoint_ext(aggothernonce[0:33]), R<sub>2</sub> = R<sub>*,2</sub> + cpoint_ext(aggothernonce[33:66])</em>; fail if that fails and blame the coordinator for invalid <em>aggothernonce</em></li>
+<li>Let <em>aggnonce = cbytes_ext(R<sub>1</sub>) || cbytes_ext(R<sub>2</sub>)</em></li>
+</ul>
+</li>
+<li>Else:
+<ul>
+<li>Let <em>aggnonce = pubnonce</em></li>
+</ul>
+</li>
+<li>Let <em>session_ctx = (n, t, u, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk, aggnonce, v, tweak<sub>1..v</sub>, is_xonly_t<sub>1..v</sub>, m)</em></li>
+<li>Return <em>(pubnonce, Sign(secnonce, secshare, signer_id, session_ctx))</em></li>
+</ul>
+<div class="footnote-definition" id="det-signer-set"><sup class="footnote-definition-label">11</sup>
+<p>Without binding to the signer set, a malicious coordinator can replay the same <em>aggothernonce</em> to the last signer across three sessions while varying <em>id<sub>1..u</sub></em>. The victim produces byte-identical secret nonces <em>(k<sub>1</sub>, k<sub>2</sub>)</em> across sessions, but because the Lagrange interpolating coefficient <em>λ</em> and nonce coefficient <em>b</em> depend on the signer set, the three partial signatures form a system of three linear equations in <em>(k<sub>1</sub>, k<sub>2</sub>, d)</em> where <em>d</em> is the victim's secret share, enough to recover <em>d</em> by solving the system. This replay attack does not apply to MuSig2's <em>DeterministicSign</em> because MuSig2 is always <em>n</em>-of-<em>n</em> and the signer set is fixed by the protocol.</p>
+</div>
+<div class="footnote-definition" id="det-negated-share"><sup class="footnote-definition-label">25</sup>
+<p>The nonce is derived from <em>d</em> (the possibly negated secret share) rather than from raw <em>secshare</em>, so that it commits to the factor <em>g · gacc</em> in the partial signature equation. This is defense in depth. As long as the threshold public key comes from the signer's own <a href="https://bips.dev/445/#threshold-info">Threshold Info</a>, committing to <em>tweaked_thresh_pk_xonly</em> already commits to <em>g · gacc</em>.</p>
+</div>
+<div class="footnote-definition" id="det-threshold-one"><sup class="footnote-definition-label">24</sup>
+<p>A sole signer (<em>u = 1</em>) arises only in a <em>1-of-n</em> setup. It omits <em>aggothernonce</em>, which makes the nonce deterministic, as in <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a> signing. Since its <em>secret share</em> equals the <em>threshold secret key</em>, it can also skip the FROST algorithms and sign with the ordinary <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a> signing algorithm<sup class="footnote-reference"><a href="#t-edge-cases">1</a></sup>.</p>
+</div>
+<h3 id="Tweaking_Definition">Tweaking Definition</h3>
+<p>Two modes of tweaking the threshold public key are supported. They correspond to the following algorithms:</p>
+<p>Algorithm <em>ApplyPlainTweak(P, t)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li><em>P</em>: a point</li>
+<li>The tweak <em>t</em>: a scalar</li>
+</ul>
+</li>
+<li>Return <em>P + t · G</em></li>
+</ul>
+<p>Algorithm <em>ApplyXonlyTweak(P, t)</em>:</p>
+<ul>
+<li>Inputs:
+<ul>
+<li><em>P</em>: a point</li>
+<li>The tweak <em>t</em>: a scalar</li>
+</ul>
+</li>
+<li>Return <em>with_even_y(P) + t · G</em></li>
+</ul>
+<h3 id="Negation_of_the_Secret_Share_when_Signing">Negation of the Secret Share when Signing</h3>
+<p>In the following equations, all scalar arithmetic is understood to be modulo the group order, as specified in the <a href="https://bips.dev/445/#notation">Notation</a> section.</p>
+<p>During the signing process, the <em><a href="https://bips.dev/445/#signing">Sign</a></em> algorithm might have to negate the secret share in order to produce a partial signature for an X-only threshold public key, which may be tweaked <em>v</em> times (X-only or plain).</p>
+<p>The following elliptic curve points arise as intermediate steps when creating a signature:</p>
+<ul>
+<li>
+<p>The values <em>P<sub>i</sub></em> (pubshare), <em>d<sub>i</sub>'</em> (secret share), and <em>Q<sub>0</sub></em> (threshold public key) are produced by a FROST key generation protocol. We have</p>
+<pre>
+  P<sub>i</sub> = d<sub>i</sub>'&middot;G
+  Q<sub>0</sub> = &lambda;<sub>id<sub>1</sub></sub>&middot;P<sub>1</sub> + &lambda;<sub>id<sub>2</sub></sub>&middot;P<sub>2</sub> + ... + &lambda;<sub>id<sub>u</sub></sub>&middot;P<sub>u</sub>
+</pre>
+<p>Here, <em>λ<sub>id<sub>i</sub></sub></em> denotes the interpolating value for the <em>i</em>-th signer in the <a href="https://bips.dev/445/#session-context">Session Context</a>.</p>
+</li>
+<li>
+<p><em>Q<sub>i</sub></em> is the tweaked threshold public key after the <em>i</em>-th execution of <em>ApplyTweak</em> for <em>1 ≤ i ≤ v</em>. It holds that</p>
+<pre>
+  Q<sub>i</sub> = f(i-1) + t<sub>i</sub>&middot;G for i = 1, ..., v where
+    f(i-1) := with_even_y(Q<sub>i-1</sub>) if is_xonly_t<sub>i</sub> and
+    f(i-1) := Q<sub>i-1</sub> otherwise.
+</pre>
+</li>
+<li>
+<p><em>with_even_y(Q</em><sub>v</sub><em>)</em> is the final result of the threshold public key tweaking operations. It corresponds to the output of <em>GetXonlyPubkey</em> applied on the final Tweak Context.</p>
+</li>
+</ul>
+<p>The signer's goal is to produce a partial signature corresponding to the final result of threshold pubkey derivation and tweaking, i.e., the X-only public key <em>with_even_y(Q<sub>v</sub>)</em>.</p>
+<p>For <em>1 ≤ i ≤ v</em>, we denote the value <em>g</em> computed in the <em>i</em>-th execution of <em>ApplyTweak</em> by <em>g<sub>i-1</sub></em>. Therefore, <em>g<sub>i-1</sub></em> equals <em>Scalar(-1)</em> if and only if <em>is_xonly_t<sub>i</sub></em> is true and <em>Q<sub>i-1</sub></em> has an odd y-coordinate. In other words, <em>g<sub>i-1</sub></em> indicates whether <em>Q<sub>i-1</sub></em> needed to be negated to apply an X-only tweak:</p>
+<pre>
+  f(i-1) = g<sub>i-1</sub>&middot;Q<sub>i-1</sub> for 1 ≤ i ≤ v
+</pre>
+<p>Furthermore, the <em>Sign</em> and <em>PartialSigVerify</em> algorithms set value <em>g</em> depending on whether Q<sub>v</sub> needed to be negated to produce the (X-only) final output. For consistency, this value <em>g</em> is referred to as <em>g<sub>v</sub></em> in this section.</p>
+<pre>
+  with_even_y(Q<sub>v</sub>) = g<sub>v</sub>&middot;Q<sub>v</sub>
+</pre>
+<p>So, the (X-only) final public key is</p>
+<pre>
+  with_even_y(Q<sub>v</sub>)
+    = g<sub>v</sub>&middot;Q<sub>v</sub>
+    = g<sub>v</sub>&middot;(f(v-1) + t<sub>v</sub>&middot;G)
+    = g<sub>v</sub>&middot;(g<sub>v-1</sub>&middot;(f(v-2) + t<sub>v-1</sub>&middot;G) + t<sub>v</sub>&middot;G)
+    = g<sub>v</sub>&middot;g<sub>v-1</sub>&middot;f(v-2) + g<sub>v</sub>&middot;(t<sub>v</sub> + g<sub>v-1</sub>&middot;t<sub>v-1</sub>)&middot;G
+    = g<sub>v</sub>&middot;g<sub>v-1</sub>&middot;f(v-2) + (sum<sub>i=v-1..v</sub> t<sub>i</sub> &middot; prod<sub>j=i..v</sub> g<sub>j</sub>)&middot;G
+    = g<sub>v</sub>&middot;g<sub>v-1</sub>&middot; ... &middot;g<sub>1</sub>&middot;f(0) + (sum<sub>i=1..v</sub> t<sub>i</sub> &middot; prod<sub>j=i..v</sub> g<sub>j</sub>)&middot;G
+    = g<sub>v</sub>&middot; ... &middot;g<sub>0</sub>&middot;Q<sub>0</sub> + g<sub>v</sub>&middot;tacc<sub>v</sub>&middot;G
+</pre>
+<p>where tacc<sub>i</sub> is computed by TweakCtxInit and ApplyTweak as follows:</p>
+<pre>
+  tacc<sub>0</sub> = 0 &ensp;(mod ord)
+  tacc<sub>i</sub> = t<sub>i</sub> + g<sub>i-1</sub>&middot;tacc<sub>i-1</sub> &ensp;(mod ord) for i=1..v
+</pre>
+<p>for which it holds that</p>
+<pre>
+  g<sub>v</sub>&middot;tacc<sub>v</sub> = sum<sub>i=1..v</sub> t<sub>i</sub> &middot; prod<sub>j=i..v</sub> g<sub>j</sub> &ensp;(mod ord)
+</pre>
+<p><em>TweakCtxInit</em> and <em>ApplyTweak</em> compute</p>
+<pre>
+  gacc<sub>0</sub> = 1 &ensp;(mod ord)
+  gacc<sub>i</sub> = g<sub>i-1</sub> &middot; gacc<sub>i-1</sub> &ensp;(mod ord) for i=1..v
+</pre>
+<p>So we can rewrite above equation for the final public key as</p>
+<pre>
+  with_even_y(Q<sub>v</sub>) = g<sub>v</sub> &middot; gacc<sub>v</sub> &middot; Q<sub>0</sub> + g<sub>v</sub> &middot; tacc<sub>v</sub> &middot; G
+</pre>
+<p>Then we have</p>
+<pre>
+  with_even_y(Q<sub>v</sub>) - g<sub>v</sub>&middot;tacc<sub>v</sub>&middot;G
+    = g<sub>v</sub>&middot;gacc<sub>v</sub>&middot;Q<sub>0</sub>
+    = g<sub>v</sub>&middot;gacc<sub>v</sub>&middot;(&lambda;<sub>id<sub>1</sub></sub>&middot;P<sub>1</sub> + ... + &lambda;<sub>id<sub>u</sub></sub>&middot;P<sub>u</sub>)
+    = g<sub>v</sub>&middot;gacc<sub>v</sub>&middot;(&lambda;<sub>id<sub>1</sub></sub>&middot;d<sub>1</sub>'&middot;G + ... + &lambda;<sub>id<sub>u</sub></sub>&middot;d<sub>u</sub>'&middot;G)
+    = sum<sub>j=1..u</sub>(g<sub>v</sub>&middot;gacc<sub>v</sub>&middot;&lambda;<sub>id<sub>j</sub></sub>&middot;d<sub>j</sub>')&middot;G
+</pre>
+<p>Intuitively, <em>gacc<sub>i</sub></em> tracks accumulated sign flipping and <em>tacc<sub>i</sub></em> tracks the accumulated tweak value after applying the first <em>i</em> individual tweaks. Additionally, <em>g<sub>v</sub></em> indicates whether <em>Q<sub>v</sub></em> needed to be negated to produce the final X-only result. Thus, signer <em>i</em> multiplies their secret share <em>d<sub>i</sub>'</em> with <em>g<sub>v</sub>·gacc<sub>v</sub></em> in the <a href="https://bips.dev/445/#signing"><em>Sign</em></a> algorithm.</p>
+<h4 id="Negation_of_the_Pubshare_when_Partially_Verifying">Negation of the Pubshare when Partially Verifying</h4>
+<p>As explained in <a href="https://bips.dev/445/#negation-of-the-secret-share-when-signing">Negation of the Secret Share when Signing</a> the signer uses a possibly negated secret share</p>
+<pre>
+  d = g<sub>v</sub>&middot;gacc<sub>v</sub>&middot;d' &ensp;(mod ord)
+</pre>
+<p>when producing a partial signature to ensure that the aggregate signature will correspond to a threshold public key with even y-coordinate.</p>
+<p>The <a href="https://bips.dev/445/#partial-signature-verification"><em>PartialSigVerifyInternal</em></a> algorithm is supposed to check</p>
+<pre>
+  s&middot;G = Re<sub>*</sub> + e&middot;&lambda;&middot;d&middot;G
+</pre>
+<p>The verifier doesn't have access to <em>d · G</em> but can construct it using the participant <em>pubshare</em> as follows:</p>
+<pre>
+d&middot;G
+  = g<sub>v</sub> &middot; gacc<sub>v</sub> &middot; d' &middot; G
+  = g<sub>v</sub> &middot; gacc<sub>v</sub> &middot; cpoint(pubshare)
+</pre>
+<p>Note that the threshold public key and list of tweaks are inputs to partial signature verification, so the verifier can also construct <em>g<sub>v</sub></em> and <em>gacc<sub>v</sub></em>.</p>
+<h3 id="Dealing_with_Infinity_in_Nonce_Aggregation">Dealing with Infinity in Nonce Aggregation</h3>
+<p>If the coordinator provides <em>aggnonce = bytes(33,0) || bytes(33,0)</em>, either the coordinator is dishonest or there is at least one dishonest signer (except with negligible probability).
+If signing aborted in this case, it would be impossible to determine who is dishonest.
+Therefore, signing continues so that the culprit is revealed when collecting and verifying partial signatures.</p>
+<p>However, the final nonce <em>R</em> of a BIP340 Schnorr signature cannot be the point at infinity.
+If we would nonetheless allow the final nonce to be the point at infinity, then the scheme would lose the following property:
+if <em>PartialSigVerify</em> succeeds for all partial signatures, then <em>PartialSigAgg</em> will return a valid Schnorr signature.
+Since this is a valuable feature, we modify <a rel="noopener" target="_blank" href="https://eprint.iacr.org/2022/550">FROST3 signing</a> to avoid producing an invalid Schnorr signature while still allowing detection of the dishonest signer: In <em>GetSessionValues</em>, if the final nonce <em>R</em> would be the point at infinity, set it to the generator instead (an arbitrary choice).</p>
+<p>This modification to <em>GetSessionValues</em> does not affect the unforgeability of the scheme.
+This follows by inspecting the unforgeability proof of FROST3[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2023/899">CGRS23</a>] rather than by a generic reduction to the unmodified scheme.
+In that proof, the final nonce <em>R</em> of a signing session is used only as input to the challenge hash, which the simulator queries itself after computing <em>R</em> from <em>aggnonce</em> and <em>b</em> when answering a query to the nonce coefficient hash.
+The simulator can therefore apply the same modification, setting <em>R = G</em> if <em>R'</em> is the point at infinity, and the rest of the proof is unaffected.</p>
+<h2 id="Backwards_Compatibility">Backwards Compatibility</h2>
+<p>This document proposes a standard for the FROST threshold signature scheme that is compatible with <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a>. FROST is <em>not</em> compatible with ECDSA signatures traditionally used in Bitcoin.</p>
+<h2 id="Changelog">Changelog</h2>
+<ul>
+<li><em>0.14.0</em> (2026-12-05): In <em>DeterministicSign</em>, decode <em>aggothernonce</em> with <em>cpoint_ext</em> instead of passing it to <em>NonceAgg</em>, so that the coordinator is no longer blamed when the other signers' nonces cancel, and fix the unforgeability argument for the infinity fallback in <em>GetSessionValues</em>. The affected test vectors were updated.</li>
+<li><em>0.13.0</em> (2026-12-04): Add the factor <em>g · gacc</em>, by which <em>Sign</em> multiplies the secret share, to the <em>noncecoef</em> hash input, so that a threshold public key and its negation no longer give the same nonce coefficient <em>b</em>. The affected test vectors were regenerated.</li>
+<li><em>0.12.1</em> (2026-10-10): Add test vectors for <em>ValidateThresholdInfo</em> and for the upper bound <em>n &lt;= 128</em> on the number of participants.</li>
+<li><em>0.12.0</em> (2026-10-08): Add an optional <em>signer_id</em> argument to <em>NonceGen</em>, and make it mandatory in <em>CounterNonceGen</em>. The affected test vectors were regenerated.</li>
+<li><em>0.11.3</em> (2026-10-07): Cite the polynomial-time LDVR attack for large <em>n</em>[<a rel="noopener" target="_blank" href="https://eprint.iacr.org/2026/2126">GT26</a>], and fix minor inconsistencies in the BIP text.</li>
+<li><em>0.11.2</em> (2026-10-06): Rename the signer identifier argument <em>my_id</em> to <em>signer_id</em> in <em>Sign</em>, <em>DeterministicSign</em> and <em>PartialSigVerifyInternal</em>, and use subscripted names in <em>DeriveInterpolatingValue</em>. The test vector key <em>my_id</em> becomes <em>signer_id</em>.</li>
+<li><em>0.11.1</em> (2026-10-06): Improve test vector coverage.</li>
+<li><em>0.11.0</em> (2026-10-01): In <em>DeterministicSign</em>, derive the nonce from the possibly negated secret share instead of the raw <em>secshare</em>, and prefix <em>aggothernonce</em> with its length in the nonce hash input. The affected test vectors were regenerated.</li>
+<li><em>0.10.0</em> (2026-08-26): Tighten the upper bound on the total number of participants <em>n</em> from <em>2<sup>32</sup> - 1</em> to <em>128</em>, the range in which the LDVR problem is provably hard.</li>
+<li><em>0.9.0</em> (2026-08-18): Introduces the following changes:
+<ul>
+<li>Introduce the <em>Threshold Info</em> data structure, holding the public key material that a key generation protocol produces, and <em>ValidateThresholdInfo</em> to check it.</li>
+<li>Remove <em>SignersContext</em> and <em>ValidateSignersCtx</em>, folding their checks into <em>GetSessionValues</em>, their fields into <em>SessionContext</em>, and passing those fields directly to <em>PartialSigVerify</em> and <em>DeterministicSign</em>.</li>
+<li>Split the session parameter checks out of <em>GetSessionValues</em> into <em>ValidateSessionParams</em>, which <em>PartialSigVerify</em> and <em>DeterministicSign</em> now run before aggregating nonces.</li>
+<li>Make the session's public share list optional, leaving <em>PartialSigVerify</em> as the only algorithm that requires it, and extend the test vectors to cover a session without it.</li>
+</ul>
+</li>
+<li><em>0.8.0</em> (2026-07-30): Prefix the <em>noncecoef</em> hash input with the number of signers <em>u</em>, so that distinct <em>(id<sub>1..u</sub>, aggnonce, Q, m)</em> tuples can no longer map to the same nonce coefficient <em>b</em>. The affected test vectors were regenerated.</li>
+<li><em>0.7.0</em> (2026-07-23): Introduces the following changes:
+<ul>
+<li>Relax the lower bound on the total number of participants <em>n</em> from 2 to 1, and extend the edge-case footnote to cover the <em>n = 1</em> setup.</li>
+<li>Rename <em>NonceGen</em>'s optional <em>thresh_pk</em> argument to <em>thresh_pk_xonly</em> and <em>DeterministicSign</em>'s <em>rand</em> argument to <em>aux_rand</em>, and update the corresponding test vector fields.</li>
+<li>Adopt the ChillDKG BIP's distinction between a <em>participant</em> (took part in key generation) and a <em>signer</em> (takes part in this signing session).</li>
+<li>Rename the disruptive signer terminology to malicious signer, and fix minor inconsistencies in the BIP text.</li>
+</ul>
+</li>
+<li><em>0.6.0</em> (2026-06-09): Expand test vectors to cover multiple (t, n) configurations (1-of-3, 2-of-3, 3-of-3, and 3-of-5) instead of the single 2-of-3 setup.</li>
+<li><em>0.5.2</em> (2026-06-03): Make <em>aggothernonce</em> an optional argument in <em>DeterministicSign</em>, allowing a sole signer in a <em>1-of-n</em> setup to sign without aggregating other signers' nonces.</li>
+<li><em>0.5.1</em> (2026-06-02): Add a footnote explaining why the signer identifiers are sorted when deriving the nonce coefficient <em>b</em>, which prevents a secret share recovery attack in <em>DeterministicSign</em>.</li>
+<li><em>0.5.0</em> (2026-05-21): Introduces the following changes:
+<ul>
+<li>Restructure test vectors to use indexed pools, rename per-case <em>signer_index</em> to <em>my_id</em>, and rewrite per-case comments.</li>
+<li>Fix mismatches between the BIP spec and the reference implementation.</li>
+<li>Move pubshare deserialization from <em>DeriveThreshPubkey</em> into <em>ValidateSignersCtx</em>, which now blames the signer on an invalid pubshare.</li>
+</ul>
+</li>
+<li><em>0.4.3</em> (2026-05-13): Expand test vector coverage for signing and tweaking error cases, and add a test vectors summary document.</li>
+<li><em>0.4.2</em> (2026-04-14): Bind <em>my_id</em> and the signer identifiers list into the <em>DeterministicSign</em> nonce hash to prevent a secret share recovery attack via replayed signing sessions.</li>
+<li><em>0.4.1</em> (2026-03-03): Assign blame to signer index (of the input list) instead of their identifier value</li>
+<li><em>0.4.0</em> (2026-01-30): Number 445 was assigned to this BIP.</li>
+<li><em>0.3.6</em> (2026-01-28): Add MIT license file for reference code and other auxiliary files.</li>
+<li><em>0.3.5</em> (2026-01-25): Update secp256k1lab to latest version, remove stub file, and fix formatting in the BIP text.</li>
+<li><em>0.3.4</em> (2026-01-01): Add an example file to the reference code.</li>
+<li><em>0.3.3</em> (2025-12-29): Replace the lengthy Introduction section with a concise Motivation section.</li>
+<li><em>0.3.2</em> (2025-12-20): Use 2-of-3 keys in test vectors.</li>
+<li><em>0.3.1</em> (2025-12-17): Update the Algorithms section to use secp256k1lab methods and types.</li>
+<li><em>0.3.0</em> (2025-12-15): Introduces the following changes:
+<ul>
+<li>Introduce <em>SignersContext</em> and define key material compatibility with <em>ValidateSignersCtx</em>.</li>
+<li>Rewrite the signing protocol assuming a coordinator, add sequence diagram, and warn key generation protocols to output Taproot-safe <em>threshold public key</em>.</li>
+<li>Remove <em>GetSessionInterpolatingValue</em>, <em>SessionHasSignerPubshare</em>, <em>ValidatePubshares</em>, and <em>ValidateThreshPubkey</em> algorithms</li>
+<li>Revert back to initializing <em>TweakCtxInit</em> with threshold public key instead of <em>pubshares</em></li>
+</ul>
+</li>
+<li><em>0.2.3</em> (2025-11-25): Sync terminologies with the ChillDKG BIP.</li>
+<li><em>0.2.2</em> (2025-11-11): Remove key generation test vectors as key generation is out of scope for this specification.</li>
+<li><em>0.2.1</em> (2025-11-10): Vendor secp256k1lab library to provide <em>Scalar</em> and <em>GE</em> primitives. Restructure reference implementation into a Python package layout.</li>
+<li><em>0.2.0</em> (2025-04-11): Includes minor fixes and the following major changes:
+<ul>
+<li>Initialize <em>TweakCtxInit</em> using individual <em>pubshares</em> instead of the threshold public key.</li>
+<li>Add Python script to automate generation of test vectors.</li>
+<li>Represent participant identifiers as 4-byte integers in the range <em>0..n - 1</em> (inclusive).</li>
+</ul>
+</li>
+<li><em>0.1.0</em> (2024-07-31): Publication of draft BIP on the bitcoin-dev mailing list</li>
+</ul>
+<h2 id="Acknowledgments">Acknowledgments</h2>
+<p>We thank Jonas Nick, Tim Ruffing, Jesse Posner, Sebastian Falbesoner, Chris Stewart, Illia Melnyk, Mariia Zhvanko, Fadi Barbàra, and Ferdinando Ametrano for their comments and contributions to this document.</p>
+<!-- References -->
+
+        </article>
+    </div>
+
+
+            <hr class="border-slate-700" />
+
+            <div data-pagefind-ignore class="w-full flex flex-col items-center space-y-2 text-center">
+                <div class="flex items-center space-x-2">
+                    <p class="font-bold">Updated</p>
+                    <p class="font-bold">2026-12-08</p>
+                </div>
+                <p>See an issue with rendering or formatting? Submit an issue on <a href="https://github.com/nickmonad/bips.dev" target="_blank">GitHub</a></p>
+                <p>Do you find this site useful? Please consider <a href="https://buy.tryspeed.com/plink_live_lyek4a2yW2Sn2wfA" target="_blank">donating</a> some sats to support ongoing development.</p>
+                <p><a href="/">bips.dev</a> is presented by <a href="https://nickmonad.blog" target="_blank">nickmonad</a></p>
+                <p class="pt-4 text-sm">All content is owned and licensed by the respective author(s). This website makes no claim of ownership.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
