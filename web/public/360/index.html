@@ -295,7 +295,7 @@ leaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (34 + 1 
 control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plus 1 or 3 bytes for the CompactSize length)
 </code></pre>
 <h4>Comparison with P2TR script path spend</h4>
-<p>For the same leaf script, stack argument sizes, Merkle depth, and annex size, a P2MR witness is 32 bytes smaller than a P2TR script path witness, except at <em>m = 7</em>. At that depth, the control blocks fall on opposite sides of the CompactSize length boundary and the saving is 34 bytes.</p>
+<p>For the same leaf script, stack argument sizes, Merkle depth, and annex size, a P2MR witness is 32 or 34 bytes smaller than a P2TR script path witness, because P2TR requires inclusion of a 32-byte internal public key in the control block and P2MR does not. The size difference increases to 34 bytes only when the Merkle depth is 7 (<em>m = 7</em>), because the internal key increases the control block from 225 bytes (P2MR) to 257 bytes (P2TR), past the 252-byte threshold, causing P2TR's CompactSize length prefix to grow from 1 to 3 bytes.</p>
 <h2>Performance Impact</h2>
 <p>P2MR is slightly more computationally performant than P2TR script path spends, as the operations to spend a P2MR output is a strict subset of the operations needed to perform a script path spend on a P2TR output.</p>
 <h2>Backward Compatibility</h2>
@@ -401,7 +401,7 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
             <div data-pagefind-ignore class="w-full flex flex-col items-center space-y-2 text-center">
                 <div class="flex items-center space-x-2">
                     <p class="font-bold">Updated</p>
-                    <p class="font-bold">2026-12-15</p>
+                    <p class="font-bold">2026-12-16</p>
                 </div>
                 <p>See an issue with rendering or formatting? Submit an issue on <a href="https://github.com/nickmonad/bips.dev" target="_blank">GitHub</a></p>
                 <p>Do you find this site useful? Please consider <a href="https://buy.tryspeed.com/plink_live_lyek4a2yW2Sn2wfA" target="_blank">donating</a> some sats to support ongoing development.</p>
