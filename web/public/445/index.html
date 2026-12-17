@@ -124,14 +124,15 @@
   Assigned: 2026-01-30
   License: CC0-1.0
   Discussion: 2024-07-31: https:&#x2F;&#x2F;groups.google.com&#x2F;g&#x2F;bitcoindev&#x2F;c&#x2F;PeMp2HQl-H4&#x2F;m&#x2F;AcJtK0aKAwAJ
-  Version: 0.14.0
+  Version: 0.14.1
   Requires: 340
 </code></pre>
 <h2 id="Abstract">Abstract</h2>
 <p>This document proposes a standard for the Flexible Round-Optimized Schnorr Threshold (FROST) signing protocol. The standard is compatible with <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a> public keys and signatures. It supports <em>tweaking</em>, which allows deriving <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki">BIP32</a> child keys from the threshold public key and creating <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP341</a> Taproot outputs with key and script paths.</p>
 <h2 id="Copyright">Copyright</h2>
 <p>This document is made available under <a rel="noopener" target="_blank" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal</a>.
-The accompanying source code is licensed under the <a rel="noopener" target="_blank" href="https://opensource.org/license/mit">MIT license</a>.</p>
+The accompanying auxiliary files are licensed under the <a rel="noopener" target="_blank" href="https://opensource.org/license/mit">MIT License</a>.
+The collection of test vectors therein (subdirectory <code>python/vectors/</code>) is, in addition to the MIT License, available under CC0 1.0 Universal.</p>
 <h2 id="Motivation">Motivation</h2>
 <p>The FROST signature scheme enables threshold Schnorr signatures. In a <em>t-of-n</em> threshold configuration, any <em>t</em><sup class="footnote-reference"><a href="#t-edge-cases">1</a></sup> participants can cooperatively produce a Schnorr signature that is indistinguishable from a signature produced by a single signer. FROST signatures are unforgeable as long as fewer than <em>t</em> participants are compromised. The signing protocol remains functional provided that at least <em>t</em> honest participants retain access to their secret shares.</p>
 <div class="footnote-definition" id="t-edge-cases"><sup class="footnote-definition-label">1</sup>
@@ -905,6 +906,7 @@ In FROST, the deterministic nonce must also bind to the signer set <em>id<sub>1.
 </ul>
 </li>
 <li>Run <em>ValidateSessionParams(n, t, u, id<sub>1..u</sub>, pubshare<sub>1..u</sub>, thresh_pk)</em>; fail if that fails</li>
+<li>Fail if <em>signer_id</em> not in <em>id<sub>1..u</sub></em></li>
 <li>Fail if <em>u = 1</em> and <em>aggothernonce</em> is present, or if <em>u &gt; 1</em> and <em>aggothernonce</em> is absent</li>
 <li>Let <em>tweak_ctx<sub>0</sub> = TweakCtxInit(thresh_pk)</em>; fail if that fails</li>
 <li>For <em>i = 1 .. v</em>:
@@ -1092,6 +1094,7 @@ The simulator can therefore apply the same modification, setting <em>R = G</em> 
 <p>This document proposes a standard for the FROST threshold signature scheme that is compatible with <a rel="noopener" target="_blank" href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a>. FROST is <em>not</em> compatible with ECDSA signatures traditionally used in Bitcoin.</p>
 <h2 id="Changelog">Changelog</h2>
 <ul>
+<li><em>0.14.1</em> (2026-12-16): Check <em>signer_id</em> earlier in <em>DeterministicSign</em>, reject an empty list in <em>NonceAgg</em>, and license the test vectors under CC0-1.0. Error test vectors were added for these checks.</li>
 <li><em>0.14.0</em> (2026-12-05): In <em>DeterministicSign</em>, decode <em>aggothernonce</em> with <em>cpoint_ext</em> instead of passing it to <em>NonceAgg</em>, so that the coordinator is no longer blamed when the other signers' nonces cancel, and fix the unforgeability argument for the infinity fallback in <em>GetSessionValues</em>. The affected test vectors were updated.</li>
 <li><em>0.13.0</em> (2026-12-04): Add the factor <em>g · gacc</em>, by which <em>Sign</em> multiplies the secret share, to the <em>noncecoef</em> hash input, so that a threshold public key and its negation no longer give the same nonce coefficient <em>b</em>. The affected test vectors were regenerated.</li>
 <li><em>0.12.1</em> (2026-10-10): Add test vectors for <em>ValidateThresholdInfo</em> and for the upper bound <em>n &lt;= 128</em> on the number of participants.</li>
@@ -1171,7 +1174,7 @@ The simulator can therefore apply the same modification, setting <em>R = G</em> 
             <div data-pagefind-ignore class="w-full flex flex-col items-center space-y-2 text-center">
                 <div class="flex items-center space-x-2">
                     <p class="font-bold">Updated</p>
-                    <p class="font-bold">2026-12-16</p>
+                    <p class="font-bold">2026-12-17</p>
                 </div>
                 <p>See an issue with rendering or formatting? Submit an issue on <a href="https://github.com/nickmonad/bips.dev" target="_blank">GitHub</a></p>
                 <p>Do you find this site useful? Please consider <a href="https://buy.tryspeed.com/plink_live_lyek4a2yW2Sn2wfA" target="_blank">donating</a> some sats to support ongoing development.</p>
