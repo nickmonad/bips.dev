@@ -151,7 +151,7 @@ Similarly, _Ext118(hash_type)_ evaluates to the concatenation of the following d
 
 To verify a signature _sig_ for a BIP 118 public key _p_:
 
-*  If the _sig_ is 64 bytes long, return _Verify(p, hash<sub>TapSigHash</sub>(0x00 || Msg118(0x00) || Ext118(0x00)), sig)_
+*  If the _sig_ is 64 bytes long, return _Verify(p, hash<sub>TapSighash</sub>(0x00 || Msg118(0x00) || Ext118(0x00)), sig)_
 *  If the _sig_ is 65 bytes long, return _sig[64] &ne; 0x00 and Verify(p, hash<sub>TapSighash</sub>(0x00 || Msg118(sig[64]) || Ext118(sig[64])), sig[0:64])_.
 *  Otherwise, fail.
 

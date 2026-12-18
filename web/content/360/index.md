@@ -122,9 +122,9 @@ To construct a P2MR output, we follow the process outlined in <a href="/341" tar
 
 ```
 D = tagged_hash("TapLeaf", bytes([leaf_version]) + ser_script(script))
-CD = tagged_hash("TapBranch", C + D)
-CDE = tagged_hash("TapBranch", CD + E)
-ABCDE = tagged_hash("TapBranch", AB + CDE)
+CD = tagged_hash("TapBranch", min(C, D) + max(C, D)) # children are sorted lexicographically, as in BIP 341
+CDE = tagged_hash("TapBranch", min(CD, E) + max(CD, E))
+ABCDE = tagged_hash("TapBranch", min(AB, CDE) + max(AB, CDE))
 ```
 
 A P2MR input witness provides the following:
@@ -215,7 +215,7 @@ Where:
 <h3>Script Validation</h3>
 
 
-A P2MR output is a native SegWit output (see <a href="/141" target="_blank">BIP 141</a>) with version 2 and a 32-byte witness program. For the sake of comparison, we have — as much as possible — copied the language verbatim from the script validation section of <a href="/341" target="_blank">BIP 341</a>.
+A P2MR output is a native SegWit output (see <a href="/141" target="_blank">BIP 141</a>) with version 2 and a 32-byte witness program, that is, a 34-byte scriptPubKey `OP_2 OP_PUSHBYTES_32 <hash>`. The following rules only apply when such an output is being spent. Any other version 2 witness programs remain subject only to existing BIP 141 rules; this BIP imposes no additional spending conditions on them. For the sake of comparison, we have — as much as possible — copied the language verbatim from the script validation section of <a href="/341" target="_blank">BIP 341</a>.
 
 *  Let _q_ be the 32-byte array containing the witness program (the second push in the scriptPubKey) which represents the Merkle root of the script tree.
 *  Fail if the witness stack does not have two or more elements.
